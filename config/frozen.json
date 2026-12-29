@@ -1,10 +1,24 @@
 {
   "설명": "결과를 보기 전에 고정한 규칙과 기준. 근거는 docs/설계.md. main_model, m2_init, develop 은 scripts/03_develop.py 가 채운다",
   "nu": 1.56e-05,
-  "features": ["alpha", "ln_re", "t", "camber", "camber_x", "alpha_i", "alpha_l0"],
+  "features": [
+    "alpha",
+    "ln_re",
+    "t",
+    "camber",
+    "camber_x",
+    "alpha_i",
+    "alpha_l0"
+  ],
   "symmetric_camber_x": 0.4,
   "rule": {
-    "range_features": ["alpha", "ln_re", "t", "camber", "camber_x"],
+    "range_features": [
+      "alpha",
+      "ln_re",
+      "t",
+      "camber",
+      "camber_x"
+    ],
     "j_quantile": 0.8,
     "laminar_floor": 1.328
   },
@@ -15,9 +29,18 @@
     "scale_cl": 0.03
   },
   "failure": {
-    "main": {"cd_rel": 0.05, "cl_abs": 0.03},
-    "strict": {"cd_rel": 0.02, "cl_abs": 0.01},
-    "loose": {"cd_rel": 0.10, "cl_abs": 0.05}
+    "main": {
+      "cd_rel": 0.05,
+      "cl_abs": 0.03
+    },
+    "strict": {
+      "cd_rel": 0.02,
+      "cl_abs": 0.01
+    },
+    "loose": {
+      "cd_rel": 0.1,
+      "cl_abs": 0.05
+    }
   },
   "judge": {
     "max_failure_rate": 0.05,
@@ -27,13 +50,43 @@
     "min_answered": 59,
     "quiet_alpha_quantile": 0.8
   },
-  "doubtful": {"cd_ptp_rel": 0.01, "u_max": 346.0, "cd_rel": 0.001, "cl_abs": 0.0001},
-  "target_cases": {"t_below": 0.065, "alpha_below": -3.5},
-  "cv": {"folds": 5, "seeds": [0, 1, 2, 3, 4], "inner_seed": 0, "interval_level": 0.9},
-  "neuralfoil": {"version": "0.4.10", "model_size": "xlarge", "n_crit": 0, "xtr": 1, "mach": 0},
-  "main_model_min_gain": 0.10,
+  "doubtful": {
+    "cd_ptp_rel": 0.01,
+    "u_max": 346.0,
+    "cd_rel": 0.001,
+    "cl_abs": 0.0001
+  },
+  "target_cases": {
+    "t_below": 0.065,
+    "alpha_below": -3.5
+  },
+  "cv": {
+    "folds": 5,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "inner_seed": 0,
+    "interval_level": 0.9
+  },
+  "neuralfoil": {
+    "version": "0.4.10",
+    "model_size": "xlarge",
+    "n_crit": 0,
+    "xtr": 1,
+    "mach": 0
+  },
+  "main_model_min_gain": 0.1,
   "main_model": null,
   "m2_init": null,
   "develop": null,
-  "versions": {"numpy": "2.4.6", "scipy": "1.17.1", "scikit-learn": "1.9.1", "pandas": "3.1.2"}
+  "versions": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.2"
+  }
 }
