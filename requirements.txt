@@ -1,0 +1,11 @@
+# 분석과 시험에 필요한 것. 버전은 config/frozen.json 과 같다
+numpy==2.4.6
+scipy==1.17.1
+scikit-learn==1.9.1
+pandas==3.1.2
+matplotlib==3.11.2
+pytest==9.2.0
+# 원본 격자에서 계수를 뽑을 때만 (scripts/00~02)
+pyvista==0.49.3
+neuralfoil==0.4.10
+requests==2.34.2
