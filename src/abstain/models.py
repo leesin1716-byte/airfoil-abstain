@@ -34,8 +34,8 @@ class TrendGP:
         kernel = ConstantKernel(self.init["amplitude"], (1e-3, 1e4)) * Matern(
             self.init["lengths"], (1e-2, 1e4), nu=2.5
         ) + WhiteKernel(self.init["noise"], (1e-6, 1e1))
-        with warnings.catch_warnings():  # 쓸모없는 특징의 길이가 끝까지 커지거나 잡음이 거의 없는 것은 정상이다
-            warnings.filterwarnings("ignore", message=".*(length_scale is close to the specified upper|noise_level is close to the specified lower) bound")
+        with warnings.catch_warnings():  # 범위 끝에 닿는 것은 정상이다. 범위를 더 넓히면 역행렬이 불안정해진다
+            warnings.filterwarnings("ignore", message=".*is close to the specified (upper|lower) bound")
             self.gp_ = GaussianProcessRegressor(kernel).fit(self.trend_[0].transform(x), rest / self.scale_)
         return self
 

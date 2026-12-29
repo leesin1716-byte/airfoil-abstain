@@ -156,7 +156,7 @@ if __name__ == "__main__":
     out = ROOT / "results" / f"posthoc_{posthoc}" if posthoc else ROOT / "results"
     if (out / "run.json").exists():
         sys.exit(f"{out} 에 이미 결과가 있다. 처음 결과는 지우지 않는다.")
-    hashes = {k: hashlib.sha256(p.read_bytes()).hexdigest()
+    hashes = {k: hashlib.sha256(p.read_text(encoding="utf-8").encode()).hexdigest()
               for k, p in (("frozen", FROZEN_PATH), ("coefficients", splits.TABLE_PATH), ("manifest", splits.MANIFEST_PATH))}
     data = splits.load_table()
     assert len(data) == 1000
