@@ -64,20 +64,26 @@ def integrate(xy, pc, uc, center, u, alpha):
     }
 
 
+def stagnation(xy, pc, uc):
+    """정체점 바로 뒤 선분의 번호와, 선분마다 잰 벽 방향 속도(뒷전, 윗면, 앞전, 아랫면 순서)."""
+    x = (xy[1:, 0] + xy[:-1, 0]) / 2
+    along = (uc * np.diff(xy, axis=0)).sum(1)
+    front = np.flatnonzero((x[:-1] < 0.5) & (along[:-1] < 0) & (along[1:] >= 0))
+    peak = np.argmax(np.where(x < 0.5, pc, -np.inf))
+    return front[np.argmin(np.abs(front - peak))] + 1, along  # 압력 최대점에 가장 가까운 갈림길
+
+
 def separation(xy, pc, uc):
     """정체점에서 뒷전까지 벽 흐름이 처음 거꾸로 가는 x/c. 없으면 빈 값.
 
     윗면과 아랫면은 정체점에서 나눈다. 뒷전 끝 0.5% 는 재순환이 늘 있을 수 있어 보지 않는다.
     """
-    mid = (xy[1:] + xy[:-1]) / 2
-    along = (uc * np.diff(xy, axis=0)).sum(1)  # 뒷전, 윗면, 앞전, 아랫면 순서로 잰 벽 방향 속도
-    front = np.flatnonzero((mid[:-1, 0] < 0.5) & (along[:-1] < 0) & (along[1:] >= 0))
-    peak = np.argmax(np.where(mid[:, 0] < 0.5, pc, -np.inf))
-    stop = front[np.argmin(np.abs(front - peak))] + 1  # 압력 최대점에 가장 가까운 갈림길
+    x = (xy[1:, 0] + xy[:-1, 0]) / 2
+    stop, along = stagnation(xy, pc, uc)
     out = {}
     for name, side, forward in (("sep_upper", slice(None, stop), -1), ("sep_lower", slice(stop, None), 1)):
-        back = (along[side] * forward < 0) & (mid[side, 0] < 0.995)
-        out[name] = mid[side, 0][back].min() if back.any() else np.nan
+        back = (along[side] * forward < 0) & (x[side] < 0.995)
+        out[name] = x[side][back].min() if back.any() else np.nan
     return out
 
 
