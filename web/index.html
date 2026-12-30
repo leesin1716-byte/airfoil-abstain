@@ -31,7 +31,7 @@
   <ul class="notes">
     <li><b>평균 실패율만 보면 멈출 필요는 없었다.</b> 전부 답해도 틀린 건은 <span data-fact="failures"></span>건이고, 실패율의 참고 상한 <span data-fact="failure_high"></span>&#8288;는 미리 정한 5% 안이다. 다만 모델 고르기에 안 쓴 <span data-fact="fresh_n"></span>건만 보면 참고 상한이 <span data-fact="fresh_high"></span>&#8288;라 판단을 미룬다.</li>
     <li><b>앞전 하중 J가 받음각만 보는 한 줄 규칙보다 낫다고 확인하지 못했다.</b> 선행 연구를 보고 미리 겨냥한 <span data-fact="target_n"></span>건을 빼면, 한쪽만 잡은 실패가 J <span data-fact="only_j"></span>건 대 받음각 <span data-fact="only_alpha"></span>건뿐이다. 규칙 전체는 무작위로 멈추는 것보다 나았다.</li>
-    <li><b>이 숫자는 사후 결과다.</b> 첫 실행은 항력 모델의 맞춤이 실패해 답한 <span data-fact="answered_first"></span>건 중 <span data-fact="missed_first"></span>건을 틀렸고, 항력의 중앙 오차가 <span data-fact="cd_median_first"></span>&#8288;였다. 그 오차를 보고 원인을 찾아 고친 뒤 <span data-fact="cd_median_post"></span>&#8288;가 됐다. 규칙과 기준은 그대로이고, 첫 결과도 저장소의 docs/결과.md 에 함께 실었다.</li>
+    <li><b>이 숫자는 사후 결과다.</b> 첫 실행은 항력 모델의 맞춤이 실패해 답한 <span data-fact="answered_first"></span>건 중 <span data-fact="missed_first"></span>건을 틀렸고, 항력의 중앙 오차가 <span data-fact="cd_median_first"></span>&#8288;였다. 그 오차를 보고 원인을 찾아 고친 뒤 <span data-fact="cd_median_post"></span>&#8288;가 됐다. 규칙과 기준은 그대로이고, 첫 결과도 <a href="https://github.com/leesin1716-byte/airfoil-abstain">저장소</a>의 docs/결과.md 에 함께 실었다.</li>
   </ul>
 </header>
 
@@ -111,7 +111,7 @@
 <footer>
   <p>정답은 실험값이 아니라 AirfRANS의 2차원 정상 RANS(k-ω SST) 해석값이다. 실제 비행이나 임의 익형으로 결론을 넓히지 않는다. 화면은 4자리 익형만 받는다.</p>
   <p lang="en">Contains information from <a href="https://airfrans.readthedocs.io/en/latest/">AirfRANS</a>, which is made available here under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL)</a>.</p>
-  <p>화면에 실린 모델 숫자와 1000건 자료에도 이 라이선스를 적용한다. NeuralFoil 값은 <a href="https://github.com/peterdsharpe/NeuralFoil">NeuralFoil</a> 0.4.10으로 계산했다. 코드와 분석은 Claude가 작성했고, 코드는 MIT 라이선스다.</p>
+  <p>화면에 실린 모델 숫자와 1000건 자료에도 이 라이선스를 적용한다. NeuralFoil 값은 <a href="https://github.com/peterdsharpe/NeuralFoil">NeuralFoil</a> 0.4.10으로 계산했다. 코드와 분석은 Claude가 작성했고, 코드는 MIT 라이선스다. 자세한 내용은 <a href="https://github.com/leesin1716-byte/airfoil-abstain">저장소 소개</a>와 <a href="https://github.com/leesin1716-byte/airfoil-abstain/blob/main/docs/%EA%B2%B0%EA%B3%BC.md">결과 문서</a>에 있다.</p>
 </footer>
 <script src="data.js"></script>
 <script src="model.js"></script>
