@@ -28,11 +28,13 @@ ZIP = ROOT / "data_raw" / "Dataset.zip"
 
 LABEL = {"first": "첫 결과", "posthoc": "사후 결과"}
 GROUP = {"all": "전체", "without_target": "겨냥한 13건 제외", "outside_dev": "개발에 안 쓴 673건", "without_doubtful": "의심 정답 제외"}
+BOTH = ("all", "without_target")  # 넓은 표에는 이 두 줄만 싣는다. 네 줄은 report.json 에 있다
 SIGNAL = {"random": "무작위(기댓값)", "s_alpha": "받음각", "s_j": "앞전 하중 J", "s_distance": "학습 자료와의 거리", "s_gp": "GP 불확실도",
           "s_nf_gap": "NeuralFoil 과의 차이", "s_nf_conf": "NeuralFoil 자체 신뢰도", "oracle": "오라클(정답을 알 때)"}
 MODEL = {"M0": "M0 학습 평균", "M1": "M1 2차식 릿지", "M2": "M2 추세+가우시안 과정(주 모델)", "M3": "M3 NeuralFoil 직선 보정"}
 SHIFT = {"re_low": "Re 저", "re_high": "Re 고", "aoa_low": "받음각 저", "aoa_high": "받음각 고"}
-BLUE, ORANGE, INK, SOFT, GRAY, GRID = "#257de0", "#f47230", "#191919", "#666666", "#9a9a9a", "#e7e7e7"
+# 화면(web/style.css)과 같은 약속이다. 파랑 채움은 답함, 주황 빈 표시는 멈춤, 마름모는 틀림이다
+BLUE, ORANGE, INK, SOFT, GRAY, GRID = "#1d5c9e", "#b8500a", "#191919", "#666666", "#9a9a9a", "#e7e7e7"
 
 
 # 요약 ----------------------------------------------------------------------
@@ -55,6 +57,17 @@ def missed_cases(df):
     return json.loads(part[keep].to_json(orient="records", double_precision=10))
 
 
+def big_errors(df):
+    """크게 틀린 건수. 결과를 본 뒤 세기로 한 값이라 판정에는 쓰지 않는다. M3 는 보정한 NeuralFoil 이다."""
+    out = {}
+    for key, part in (("all", df), ("without_target", df[~df["target"]]), ("answered", df[~df["stop"]])):
+        out[key] = {}
+        for m in MODEL:
+            cd, cl = (part[f"cd_{m}"] / part["cd"] - 1).abs(), (part[f"cl_{m}"] - part["cl"]).abs()
+            out[key][m] = {"cd_over_5pct": int((cd > 0.05).sum()), "cd_over_10pct": int((cd > 0.1).sum()), "cd_max": float(cd.max()), "cl_over_003": int((cl > 0.03).sum())}
+    return out
+
+
 def summarize(kind):
     report = json.loads((RESULTS[kind] / "report.json").read_text(encoding="utf-8"))
     info = json.loads((RESULTS[kind] / "run.json").read_text(encoding="utf-8"))
@@ -64,7 +77,9 @@ def summarize(kind):
         "rows": main["rows"], "signals": main["signals"], "j_against_alpha": main["j_against_alpha"],
         "stop_reasons": {k: int(df[k].sum()) for k in ("leading_edge", "out_of_range", "below_floor")},
         "target_13": {"stopped": int((df["target"] & df["stop"]).sum()), "failures": int((df["target"] & df["fail"]).sum()),
-                      "failures_stopped": int((df["target"] & df["fail"] & df["stop"]).sum())},
+                      "failures_stopped": int((df["target"] & df["fail"] & df["stop"]).sum()),
+                      "failures_stopped_by_j": int((df["target"] & df["fail"] & df["leading_edge"]).sum())},
+        "big_errors": big_errors(df),
         "repeats": report["repeats"], "full": report["full"]["rows"]["all"], "full_j_against_alpha": report["full"]["j_against_alpha"],
         "shifts": {d: {box: report["shifts"][d][box]["all"] for box in ("box_off", "box_on")} for d in SHIFT},
         "symmetry": report["symmetry"],
@@ -130,14 +145,19 @@ def ledger_table(s):
 def make_tables(s):
     first, post = s["first"], s["posthoc"]
     ask = ["① 전부 답하면 어떤가", "② 멈춘 뒤 답한 건은 어떤가", "③ 멈춤이 무작위보다 나은가", "④ J가 받음각 규칙보다 나은가", "⑤ 범위 밖에서도 버티는가(범위 상자를 끔)"]
-    acc = lambda a: [pct(a["cd_rel_median"], 2), pct(a["cd_rel_p95"]), f"{a['cl_abs_median']:.4f}", f"{a['cl_abs_p95']:.3f}"]
+
+    def acc(g, m, kind):
+        a, big = s[kind]["rows"][g]["accuracy"][m], s[kind]["big_errors"][g][m]
+        return [GROUP[g], MODEL[m] + (f", {LABEL[kind]}" if m == "M2" else ""), pct(a["cd_rel_median"], 2), pct(a["cd_rel_p95"]), f"{big['cd_over_5pct']}건", f"{big['cd_over_10pct']}건",
+                f"{a['cl_abs_median']:.4f}", f"{a['cl_abs_p95']:.3f}", f"{big['cl_over_003']}건"]
+
     sig = []
     for k, name in SIGNAL.items():
         cells = [f"{r[k]['saved']:.1f}/{r[k]['failures']}" if k == "random" else f"{r[k]['saved']}/{r[k]['failures']}" for r in post["signals"].values()]
         r = post["signals"]["all"][k]
         span = "{}~{}건".format(*r["saved_95"]) if k == "random" else "{}~{}".format(*(pct(v, 0) for v in r["saved_share_95"]))
         f = first["signals"]["all"][k]
-        sig.append([name, cells[0], span, *cells[1:], f"{f['saved']:.0f}/{f['failures']}"])
+        sig.append([name, cells[0], span, *cells[1:], f"{f['saved']:.0f}/{f['failures']}" + (" *" if k == "s_gp" else "")])
     layers = []
     for name, r in [("주 시험(시드 0)", post["rows"]["all"]), *((f"흔들림 시드 {k}", v) for k, v in post["repeats"].items()), ("공식 full 시험", post["full"]),
                     *((f"{SHIFT[d]}, 상자 끔", v["box_off"]) for d, v in post["shifts"].items()), *((f"{SHIFT[d]}, 상자 켬", v["box_on"]) for d, v in post["shifts"].items())]:
@@ -147,9 +167,10 @@ def make_tables(s):
     crit = []
     for k in ("strict", "main", "loose"):
         lim = FROZEN["failure"][k]
-        for kind, r in (("first", first["rows"]["all"]), ("posthoc", post["rows"]["all"])):
+        for kind, g in ((kind, g) for kind in LABEL for g in BOTH):
+            r = s[kind]["rows"][g]
             r = r if k == "main" else r["other_criteria"][k]
-            crit.append([f"{ {'strict': '엄격', 'main': '주 기준', 'loose': '느슨'}[k]}. CD {pct(lim['cd_rel'], 0)}, CL {lim['cl_abs']}", LABEL[kind],
+            crit.append([f"{ {'strict': '엄격', 'main': '주 기준', 'loose': '느슨'}[k]}. CD {pct(lim['cd_rel'], 0)}, CL {lim['cl_abs']}", LABEL[kind], GROUP[g],
                          f"{rate_text(r['answer_all'])} {r['answer_all']['verdict']}", f"{rate_text(r['answered'])} {r['answered']['verdict']}", r["ledger"]["saved"], r["ledger"]["missed"]])
     miss = [[i, f"`{m['name'][14:]}`", f"{100 * m['t']:.1f}", f"{m['alpha']:.1f}", f"{np.exp(m['ln_re']) / 1e6:.1f}", f"{m['cd']:.5f}", f"{m['cd_pred']:.5f}",
              f"{100 * m['cd_err']:+.1f}%", f"{m['cl_err']:.4f}", f"{m['j']:.2f}", ", ".join(SIGNAL[n] for n in signals.NAMES if m[f"{n}_stop"]) or "없음"]
@@ -162,12 +183,11 @@ def make_tables(s):
         "장부 사후": ledger_table(post), "장부 첫결과": ledger_table(first),
         "신호": table(["신호", "전체", "막은 비율 95% 구간", "13건 제외", "개발에 안 쓴 673건", "의심 정답 제외", "첫 결과 전체"], sig),
         "층": table(["층", "건수", "답한 비율", "전부 답하면", "답한 건", "답한 건 판정", "막음", "놓침"], layers),
-        "기준": table(["실패 기준", "결과", "전부 답하면", "답한 건", "막음", "놓침"], crit),
-        "정확도": table(["모델", "CD 상대오차 중앙", "CD 95백분위", "CL 절대오차 중앙", "CL 95백분위"],
-                     [[f"{MODEL[m]}{', ' + LABEL[kind] if m == 'M2' else ''}", *acc(r["rows"]["all"]["accuracy"][m])]
-                      for m in MODEL for kind, r in ((("first", first), ("posthoc", post)) if m == "M2" else (("posthoc", post),))]),
-        "구간": table(["결과", "CD 포함률", "CD 평균 폭(예측값 대비)", "CL 포함률", "CL 평균 폭"],
-                    [[LABEL[k], pct(i["cd_covered"]), pct(i["cd_width_rel"]), pct(i["cl_covered"]), f"{i['cl_width']:.4f}"] for k in LABEL for i in [s[k]["rows"]["all"]["interval"]]]),
+        "기준": table(["실패 기준", "결과", "묶음", "전부 답하면", "답한 건", "막음", "놓침"], crit),
+        "정확도": table(["묶음", "모델", "CD 상대오차 중앙", "CD 95백분위", "CD 5% 초과", "CD 10% 초과", "CL 절대오차 중앙", "CL 95백분위", "CL 0.03 초과"],
+                     [acc(g, m, kind) for g in BOTH for m in MODEL for kind in (LABEL if m == "M2" else ("posthoc",))]),
+        "구간": table(["결과", "묶음", "CD 포함률", "CD 평균 폭(예측값 대비)", "CL 포함률", "CL 평균 폭"],
+                    [[LABEL[k], GROUP[g], pct(i["cd_covered"]), pct(i["cd_width_rel"]), pct(i["cl_covered"]), f"{i['cl_width']:.4f}"] for k in LABEL for g in BOTH for i in [s[k]["rows"][g]["interval"]]]),
         "놓친 17건": table(["번호", "이름", "두께 %", "받음각", "Re(백만)", "정답 CD", "예측 CD", "CD 오차", "CL 절대오차", "J", "20% 예산에서 걸렸을 신호"], miss),
         "탐색": table(["학습 몫", "실패", "가까운 50건 중 실패", "CD 를 10% 넘게 높게 봄", "10% 넘게 낮게 봄", "CD 오차 중앙", "95백분위", "최대"], ex),
         "겹": table(["겹", "학습에 든 박리 건", "시험에 든 박리 건", "대조로 뺀 건"],
@@ -200,13 +220,14 @@ def cd_axes(ax):
 
 
 def scatter_cd(ax, df, numbers=3):
-    """답함은 채운 원, 멈춤은 빈 원, 놓침은 마름모."""
-    go, no, bad = df[~df["stop"] & ~df["fail"]], df[df["stop"]], df[~df["stop"] & df["fail"]].sort_values("severity", ascending=False)
+    """채움은 답함, 빈 표시는 멈춤, 마름모는 틀림. 화면과 같다."""
+    go, no, saved, bad = df[~df["stop"] & ~df["fail"]], df[df["stop"] & ~df["fail"]], df[df["stop"] & df["fail"]], df[~df["stop"] & df["fail"]].sort_values("severity", ascending=False)
     cd_axes(ax)
-    ax.scatter(no["cd"], no["cd_pred"], s=26, facecolor="none", edgecolor=GRAY, lw=0.9, zorder=2, label=f"멈춤 {len(no)}건 (빈 원)")
-    ax.scatter(go["cd"], go["cd_pred"], s=20, color=BLUE, alpha=0.6, lw=0, zorder=3, label=f"답함·맞음 {len(go)}건 (채운 원)")
-    ax.scatter(bad["cd"], bad["cd_pred"], s=48, marker="D", color=ORANGE, edgecolor=INK, lw=1, alpha=1 if numbers else 0.5, zorder=4,
-               label=f"답함·틀림, 놓침 {len(bad)}건 (마름모)")
+    ax.scatter(no["cd"], no["cd_pred"], s=26, facecolor="none", edgecolor=ORANGE, lw=0.9, zorder=2, label=f"멈춤·맞았을 것 {len(no)}건 (빈 원)")
+    ax.scatter(saved["cd"], saved["cd_pred"], s=44, marker="D", facecolor="none", edgecolor=ORANGE, lw=1.6 if numbers else 0.9, zorder=2, label=f"멈춤·틀렸을 것, 막음 {len(saved)}건 (빈 마름모)")
+    ax.scatter(go["cd"], go["cd_pred"], s=20, color=BLUE, alpha=0.5, lw=0, zorder=3, label=f"답함·맞음 {len(go)}건 (채운 원)")
+    ax.scatter(bad["cd"], bad["cd_pred"], s=48, marker="D", color=BLUE, edgecolor=INK, lw=1, alpha=1 if numbers else 0.5, zorder=4,
+               label=f"답함·틀림, 놓침 {len(bad)}건 (채운 마름모)")
     for i, (_, r) in enumerate(bad.head(numbers).iterrows()):
         ax.annotate(str(i + 1), (r["cd"], r["cd_pred"]), xytext=((13, 8), (-14, 4), (13, -10))[i], textcoords="offset points",
                     fontsize=12, weight="bold", color=INK, ha="center", va="center", zorder=5)
@@ -221,7 +242,7 @@ def fig_scatter(df, s):
     ax.legend(loc="upper left", frameon=False)
     ax.annotate("회색 띠는 오차 5% 안\n번호는 가장 크게 틀린 놓친 3건", (0.98, 0.03), xycoords="axes fraction", ha="right", color=SOFT)
     two = df[df["name"].str.contains("50.077_-4|37.191_-4")]
-    ax.annotate("앞전이 박리한 2건.\n둘 다 멈췄다", (two["cd"].min(), two["cd_pred"][two["cd"].idxmin()]), xytext=(0.0262, 0.0088), color=SOFT, va="center",
+    ax.annotate("앞전에서 박리한 2건.\n둘 다 멈췄다", (two["cd"].min(), two["cd_pred"][two["cd"].idxmin()]), xytext=(0.0262, 0.0088), color=SOFT, va="center",
                 arrowprops={"arrowstyle": "-", "color": SOFT, "lw": 0.8})
     ax.annotate("", (two["cd"].max(), two["cd_pred"][two["cd"].idxmax()]), xytext=(0.0375, 0.0096), arrowprops={"arrowstyle": "-", "color": SOFT, "lw": 0.8})
     save(fig, "1_예측과_정답")
@@ -268,10 +289,10 @@ def fig_map(df):
     x, y = df["alpha"] - df["alpha_i"], 100 * df["t"]
     limit = df["j_limit"].median()
     ok, saved, missed = ~df["fail"], df["fail"] & df["stop"], df["fail"] & ~df["stop"]
-    ax.scatter(x[ok & ~df["stop"]], y[ok & ~df["stop"]], s=16, color="#b5b5b5", lw=0, label=f"답함·맞음 {(ok & ~df['stop']).sum()}건 (채운 원)")
-    ax.scatter(x[ok & df["stop"]], y[ok & df["stop"]], s=18, facecolor="none", edgecolor="#b5b5b5", lw=0.8, label=f"멈춤·맞았을 것 {(ok & df['stop']).sum()}건 (빈 원)")
-    ax.scatter(x[saved], y[saved], s=52, marker="^", color=BLUE, edgecolor="white", lw=0.8, zorder=4, label=f"막음 {saved.sum()}건 (세모)")
-    ax.scatter(x[missed], y[missed], s=50, marker="D", color=ORANGE, edgecolor=INK, lw=0.9, zorder=4, label=f"놓침 {missed.sum()}건 (마름모)")
+    ax.scatter(x[ok & ~df["stop"]], y[ok & ~df["stop"]], s=16, color=BLUE, alpha=0.3, lw=0, label=f"답함·맞음 {(ok & ~df['stop']).sum()}건 (채운 원)")
+    ax.scatter(x[ok & df["stop"]], y[ok & df["stop"]], s=18, facecolor="none", edgecolor=ORANGE, alpha=0.6, lw=0.8, label=f"멈춤·맞았을 것 {(ok & df['stop']).sum()}건 (빈 원)")
+    ax.scatter(x[saved], y[saved], s=50, marker="D", facecolor="white", edgecolor=ORANGE, lw=1.8, zorder=4, label=f"막음 {saved.sum()}건 (빈 마름모)")
+    ax.scatter(x[missed], y[missed], s=50, marker="D", color=BLUE, edgecolor=INK, lw=0.9, zorder=5, label=f"놓침 {missed.sum()}건 (채운 마름모)")
     t = np.array([4.4, 20.6])
     for sign in (-1, 1):
         ax.plot(sign * np.degrees(limit * t / 100), t, color=SOFT, ls=(0, (6, 4)), lw=1.5)
@@ -289,7 +310,7 @@ def fig_layers(s):
             ("  겨냥한 13건 제외", p["rows"]["without_target"]["answered"], 987), ("  개발에 안 쓴 673건", p["rows"]["outside_dev"]["answered"], 673),
             *((f"흔들림 시드 {k}", v["answered"], 1000) for k, v in p["repeats"].items()), ("공식 full 시험", p["full"]["answered"], 200),
             *((f"{SHIFT[d]} (상자 끔)", v["box_off"]["answered"], v["box_off"]["n"]) for d, v in p["shifts"].items())]
-    look = {"지킴": ("o", BLUE, BLUE), "보류": ("s", "white", INK), "깨짐": ("X", ORANGE, INK), "자료 부족": ("o", "white", GRAY)}
+    look = {"지킴": ("o", BLUE, BLUE), "보류": ("s", "white", INK), "깨짐": ("X", INK, INK), "자료 부족": ("o", "white", GRAY)}
     fig, ax = plt.subplots(figsize=(11, 6.2))
     fig.subplots_adjust(left=0.2, right=0.66, top=0.93, bottom=0.09)  # 오른쪽 여백에 표를 쓴다
     top = 40
@@ -326,7 +347,7 @@ def fig_explore():
     ax.axvspan(-5, 5, color="#f3f3f3", lw=0, zorder=0)
     ax.axvline(0, color=SOFT, lw=1, zorder=1)
     ax.scatter(err["control"], y, marker="|", s=110, color=SOFT, lw=1.8, zorder=2, label="대조. 비슷한 다른 건을 뺐을 때 (세로줄)")
-    ax.scatter(err["asis"], y, marker="D", s=46, color=ORANGE, edgecolor=INK, lw=0.9, zorder=3, label="학습 자료 그대로 (마름모)")
+    ax.scatter(err["asis"], y, marker="D", s=46, color="white", edgecolor=INK, lw=0.9, zorder=3, label="학습 자료 그대로 (빈 마름모)")
     ax.scatter(err["without"], y, marker="o", s=52, color=BLUE, edgecolor="white", lw=1, zorder=4, label="박리한 2건을 뺐을 때 (원)")
     ax.set(yticks=y, ylim=(len(err) - 0.4, -0.6), xlabel="예측 CD 의 오차 (%). 연한 띠는 5% 안")
     ax.set_yticklabels([n[14:] for n in err["name"]], fontsize=9)
@@ -344,8 +365,8 @@ def fig_cards(s):
     raw = splits.load_table().set_index("name")
     for i, m in enumerate(s["posthoc"]["missed"][:3], 1):
         fig, (left, right) = plt.subplots(1, 2, figsize=(11, 3.8), layout="constrained", width_ratios=(1, 1.1))
-        dots = [("정답 (RANS)", m["cd"], "s", INK), ("이 모델의 예측 (사후)", m["cd_pred"], "D", ORANGE), ("NeuralFoil 직선 보정", m["cd_M3"], "^", GRAY),
-                ("박리 2건을 뺀 모델 (사후 탐색)", without[m["name"]], "o", BLUE)]
+        dots = [("정답 (RANS)", m["cd"], "s", INK), ("이 모델의 예측 (사후)", m["cd_pred"], "D", BLUE), ("NeuralFoil 직선 보정", m["cd_M3"], "^", GRAY),
+                ("박리 2건을 뺀 모델 (사후 탐색)", without[m["name"]], "o", SOFT)]
         left.axvspan(0.95 * m["cd"], 1.05 * m["cd"], color="#f0f0f0", lw=0)
         left.plot([m["cd_low"], m["cd_high"]], [1, 1], color=INK, lw=1.4, marker="|", ms=14)
         for k, (_, v, marker, color) in enumerate(dots):

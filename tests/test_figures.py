@@ -2,6 +2,7 @@
 import json
 import re
 
+import pandas as pd
 import pytest
 
 from conftest import load_script
@@ -30,6 +31,16 @@ def test_tables_match_results(fresh, path):
     text = path.read_text(encoding="utf-8")
     assert text.count("<!-- 표 ") == text.count("<!-- /표 -->") > 0
     assert figures.fill(path, figures.make_tables(fresh)) == text
+
+
+def test_big_errors_counted_again(fresh):
+    """우리에게 불리한 NeuralFoil 비교. 본문에 적은 건수를 예측표에서 바로 다시 센다."""
+    df = pd.read_csv(figures.RESULTS["posthoc"] / "predictions.csv").query("layer == 'main'")
+    for key, part, want in (("all", df, [(36, 15, 3), (19, 5, 410)]), ("answered", df[~df["stop"]], [(17, 4, 0), (8, 0, 249)])):
+        for m, numbers in zip(("M2", "M3"), want):
+            gap, lift = (part[f"cd_{m}"] - part["cd"]).abs(), (part[f"cl_{m}"] - part["cl"]).abs()
+            assert ((gap > 0.05 * part["cd"]).sum(), (gap > 0.1 * part["cd"]).sum(), (lift > 0.03).sum()) == numbers
+            assert tuple(fresh["posthoc"]["big_errors"][key][m][k] for k in ("cd_over_5pct", "cd_over_10pct", "cl_over_003")) == numbers
 
 
 def test_explore_asis_equals_posthoc(fresh):
