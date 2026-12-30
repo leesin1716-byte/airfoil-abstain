@@ -114,5 +114,5 @@ def test_samples_against_solver_and_momentum_balance(name, tmp_path):
              for q in (quads, quads[inner])]
     assert abs(error[1]) < 0.01
     if name == "airFoil2D_SST_31.283_-4.156_0.919_6.98_14.32" and abs(error[0]) < 0.011:
-        pytest.xfail(f"바깥 테두리에서 {100 * error[0]:.2f}%. 설계의 1% 를 조금 넘는다. 이유는 context-notes.md")
+        pytest.xfail(f"바깥 테두리에서 {100 * error[0]:.2f}%. 설계의 1% 를 조금 넘는다. 이유는 docs/작업기록/context-notes.md")
     assert abs(error[0]) < 0.01

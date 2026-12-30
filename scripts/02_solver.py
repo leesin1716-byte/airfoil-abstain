@@ -105,7 +105,7 @@ def solver_row(name):
 
 
 def table():
-    """직접 적분값과 솔버 기록을 합친 1000행. flags 의 뜻은 context-notes.md 에 적는다."""
+    """직접 적분값과 솔버 기록을 합친 1000행. flags 의 뜻은 docs/작업기록/context-notes.md 에 적는다."""
     rows = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((ROOT / "data_raw" / "extract").glob("*.json"))]
     df = pd.DataFrame([r | solver_row(r["name"]) for r in rows])
     assert len(df) == 1000 and set(df.name) == set(sum(json.loads((ROOT / "data" / "manifest.json").read_text()).values(), []))
