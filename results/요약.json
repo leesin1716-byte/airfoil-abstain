@@ -1,0 +1,4894 @@
+{
+ "설명": "README 와 화면이 쓰는 숫자의 단일 원본. scripts/05_figures.py 가 저장된 결과에서 만든다. 비율은 0~1, 각도는 도다",
+ "first": {
+  "label": "첫 결과",
+  "commit": "1a7d8b59abdd10ec61b69cb0dd77f66c2889d31a",
+  "finished": "2026-12-30T09:57:41",
+  "verdicts": {
+   "1": "깨짐",
+   "2": "깨짐",
+   "3": "무작위보다 낫다",
+   "4": "차이를 확인하지 못했다",
+   "5": {
+    "re_low": "깨짐",
+    "re_high": "깨짐",
+    "aoa_low": "지킴",
+    "aoa_high": "자료 부족"
+   }
+  },
+  "rows": {
+   "all": {
+    "n": 1000,
+    "answered_share": 0.784,
+    "answer_all": {
+     "n": 1000,
+     "failures": 762,
+     "rate": 0.762,
+     "low": 0.7387910679337077,
+     "high": 0.7840586387761493,
+     "verdict": "깨짐"
+    },
+    "answered": {
+     "n": 784,
+     "failures": 587,
+     "rate": 0.7487244897959183,
+     "low": 0.7219343591270163,
+     "high": 0.7741180391557745,
+     "verdict": "깨짐"
+    },
+    "ledger": {
+     "answered_ok": 197,
+     "missed": 587,
+     "saved": 175,
+     "wasted": 41
+    },
+    "breakeven": 1.2342857142857142,
+    "random_p": 0.03512959357606865,
+    "beats_random": true,
+    "max_cd_rel_answered": 0.3279171686581217,
+    "max_cl_abs_answered": 0.02011263086,
+    "quiet_failures": 616,
+    "quiet_failures_saved": 60,
+    "other_criteria": {
+     "strict": {
+      "answer_all": {
+       "n": 1000,
+       "failures": 905,
+       "rate": 0.905,
+       "low": 0.8883484635417994,
+       "high": 0.9198514434705903,
+       "verdict": "깨짐"
+      },
+      "answered": {
+       "n": 784,
+       "failures": 705,
+       "rate": 0.8992346938775511,
+       "low": 0.8797799661531044,
+       "high": 0.916417953005344,
+       "verdict": "깨짐"
+      },
+      "ledger": {
+       "answered_ok": 79,
+       "missed": 705,
+       "saved": 200,
+       "wasted": 16
+      }
+     },
+     "loose": {
+      "answer_all": {
+       "n": 1000,
+       "failures": 482,
+       "rate": 0.482,
+       "low": 0.4555739100110964,
+       "high": 0.5085047973934569,
+       "verdict": "깨짐"
+      },
+      "answered": {
+       "n": 784,
+       "failures": 359,
+       "rate": 0.45790816326530615,
+       "low": 0.4281561587011986,
+       "high": 0.4878955860753865,
+       "verdict": "깨짐"
+      },
+      "ledger": {
+       "answered_ok": 425,
+       "missed": 359,
+       "saved": 123,
+       "wasted": 93
+      }
+     }
+    },
+    "accuracy": {
+     "M0": {
+      "cd_rel_median": 0.2415358127715318,
+      "cd_rel_p95": 0.5475485364940718,
+      "cl_abs_median": 0.47181885335000007,
+      "cl_abs_p95": 1.006441247475
+     },
+     "M1": {
+      "cd_rel_median": 0.024509025978362853,
+      "cd_rel_p95": 0.08389684062390451,
+      "cl_abs_median": 0.010441289149999977,
+      "cl_abs_p95": 0.03192267365000004
+     },
+     "M2": {
+      "cd_rel_median": 0.09717373182025152,
+      "cd_rel_p95": 0.2323441637537812,
+      "cl_abs_median": 0.0005815055000000235,
+      "cl_abs_p95": 0.004464095959999887
+     },
+     "M3": {
+      "cd_rel_median": 0.00983220535950391,
+      "cd_rel_p95": 0.03863616975093509,
+      "cl_abs_median": 0.023676344700000018,
+      "cl_abs_p95": 0.11788173585999984
+     }
+    },
+    "interval": {
+     "cl_covered": 0.924,
+     "cl_width": 0.006407497067967,
+     "cd_covered": 0.893,
+     "cd_width": 0.004650524281347,
+     "cd_width_rel": 0.37785289012546175
+    },
+    "below_turbulent_flat_plate": 24
+   },
+   "without_target": {
+    "n": 987,
+    "answered_share": 0.7912867274569402,
+    "answer_all": {
+     "n": 987,
+     "failures": 750,
+     "rate": 0.7598784194528876,
+     "low": 0.7364471368240466,
+     "high": 0.7821536016158955,
+     "verdict": "깨짐"
+    },
+    "answered": {
+     "n": 781,
+     "failures": 585,
+     "rate": 0.7490396927016645,
+     "low": 0.7222053779061579,
+     "high": 0.774470193556286,
+     "verdict": "깨짐"
+    },
+    "ledger": {
+     "answered_ok": 196,
+     "missed": 585,
+     "saved": 165,
+     "wasted": 41
+    },
+    "breakeven": 1.2484848484848485,
+    "random_p": 0.0704783547766078,
+    "beats_random": false,
+    "max_cd_rel_answered": 0.3279171686581217,
+    "max_cl_abs_answered": 0.02011263086,
+    "quiet_failures": 605,
+    "quiet_failures_saved": 51,
+    "other_criteria": {
+     "strict": {
+      "answer_all": {
+       "n": 987,
+       "failures": 892,
+       "rate": 0.9037487335359676,
+       "low": 0.8868916456513037,
+       "high": 0.9187876319688444,
+       "verdict": "깨짐"
+      },
+      "answered": {
+       "n": 781,
+       "failures": 702,
+       "rate": 0.8988476312419974,
+       "low": 0.8793232140433872,
+       "high": 0.9160940571283442,
+       "verdict": "깨짐"
+      },
+      "ledger": {
+       "answered_ok": 79,
+       "missed": 702,
+       "saved": 190,
+       "wasted": 16
+      }
+     },
+     "loose": {
+      "answer_all": {
+       "n": 987,
+       "failures": 472,
+       "rate": 0.47821681864235055,
+       "low": 0.4516308201878381,
+       "high": 0.5048993356600253,
+       "verdict": "깨짐"
+      },
+      "answered": {
+       "n": 781,
+       "failures": 358,
+       "rate": 0.45838668373879643,
+       "low": 0.4285730363730975,
+       "high": 0.4884339770923611,
+       "verdict": "깨짐"
+      },
+      "ledger": {
+       "answered_ok": 423,
+       "missed": 358,
+       "saved": 114,
+       "wasted": 92
+      }
+     }
+    },
+    "accuracy": {
+     "M0": {
+      "cd_rel_median": 0.23762279575627043,
+      "cd_rel_p95": 0.5441112088811957,
+      "cl_abs_median": 0.46778087100000004,
+      "cl_abs_p95": 1.0030798286
+     },
+     "M1": {
+      "cd_rel_median": 0.024453909192768575,
+      "cd_rel_p95": 0.08358069414097294,
+      "cl_abs_median": 0.010397123499999994,
+      "cl_abs_p95": 0.03136330489999986
+     },
+     "M2": {
+      "cd_rel_median": 0.09634215192121376,
+      "cd_rel_p95": 0.22701240566522546,
+      "cl_abs_median": 0.0005755214000000008,
+      "cl_abs_p95": 0.00413182985199996
+     },
+     "M3": {
+      "cd_rel_median": 0.009746253190277443,
+      "cd_rel_p95": 0.03851102521949837,
+      "cl_abs_median": 0.023870848700000002,
+      "cl_abs_p95": 0.11895864103999988
+     }
+    },
+    "interval": {
+     "cl_covered": 0.92806484295846,
+     "cl_width": 0.006409428539196556,
+     "cd_covered": 0.8996960486322189,
+     "cd_width": 0.004676093986924012,
+     "cd_width_rel": 0.3778780558469472
+    },
+    "below_turbulent_flat_plate": 15
+   },
+   "outside_dev": {
+    "n": 673,
+    "answered_share": 0.7473997028231798,
+    "answer_all": {
+     "n": 673,
+     "failures": 529,
+     "rate": 0.7860326894502229,
+     "low": 0.7583764174032099,
+     "high": 0.8118104524527807,
+     "verdict": "깨짐"
+    },
+    "answered": {
+     "n": 503,
+     "failures": 385,
+     "rate": 0.7654075546719682,
+     "low": 0.7322146031167441,
+     "high": 0.7962601473186908,
+     "verdict": "깨짐"
+    },
+    "ledger": {
+     "answered_ok": 118,
+     "missed": 385,
+     "saved": 144,
+     "wasted": 26
+    },
+    "breakeven": 1.1805555555555556,
+    "random_p": 0.014635947405026406,
+    "beats_random": true,
+    "max_cd_rel_answered": 0.3279171686581217,
+    "max_cl_abs_answered": 0.02011263086,
+    "quiet_failures": 405,
+    "quiet_failures_saved": 43,
+    "other_criteria": {
+     "strict": {
+      "answer_all": {
+       "n": 673,
+       "failures": 620,
+       "rate": 0.9212481426448736,
+       "low": 0.902012841623357,
+       "high": 0.9376676273299961,
+       "verdict": "깨짐"
+      },
+      "answered": {
+       "n": 503,
+       "failures": 461,
+       "rate": 0.9165009940357853,
+       "low": 0.8933392560751627,
+       "high": 0.9359160903491155,
+       "verdict": "깨짐"
+      },
+      "ledger": {
+       "answered_ok": 42,
+       "missed": 461,
+       "saved": 159,
+       "wasted": 11
+      }
+     },
+     "loose": {
+      "answer_all": {
+       "n": 673,
+       "failures": 344,
+       "rate": 0.5111441307578009,
+       "low": 0.4787164159751924,
+       "high": 0.5434991084573244,
+       "verdict": "깨짐"
+      },
+      "answered": {
+       "n": 503,
+       "failures": 238,
+       "rate": 0.4731610337972167,
+       "low": 0.43573880477907795,
+       "high": 0.5108185606482378,
+       "verdict": "깨짐"
+      },
+      "ledger": {
+       "answered_ok": 265,
+       "missed": 238,
+       "saved": 106,
+       "wasted": 64
+      }
+     }
+    },
+    "accuracy": {
+     "M0": {
+      "cd_rel_median": 0.24308385238260755,
+      "cd_rel_p95": 0.5601263218553953,
+      "cl_abs_median": 0.5365035712,
+      "cl_abs_p95": 1.039176871
+     },
+     "M1": {
+      "cd_rel_median": 0.02573624965991539,
+      "cd_rel_p95": 0.08729581861795957,
+      "cl_abs_median": 0.010840257999999992,
+      "cl_abs_p95": 0.03529321261999996
+     },
+     "M2": {
+      "cd_rel_median": 0.10387240738434023,
+      "cd_rel_p95": 0.2587122951446681,
+      "cl_abs_median": 0.0006821179099999949,
+      "cl_abs_p95": 0.005026899799999992
+     },
+     "M3": {
+      "cd_rel_median": 0.011981456935313828,
+      "cd_rel_p95": 0.0431205806087663,
+      "cl_abs_median": 0.02291019400000005,
+      "cl_abs_p95": 0.12006711336
+     }
+    },
+    "interval": {
+     "cl_covered": 0.9049034175334324,
+     "cl_width": 0.006399992944555721,
+     "cd_covered": 0.849925705794948,
+     "cd_width": 0.004713279783502229,
+     "cd_width_rel": 0.3774816380712365
+    },
+    "below_turbulent_flat_plate": 24
+   },
+   "without_doubtful": {
+    "n": 993,
+    "answered_share": 0.7875125881168177,
+    "answer_all": {
+     "n": 993,
+     "failures": 755,
+     "rate": 0.7603222557905337,
+     "low": 0.7369781648899292,
+     "high": 0.7825153369794094,
+     "verdict": "깨짐"
+    },
+    "answered": {
+     "n": 782,
+     "failures": 585,
+     "rate": 0.7480818414322251,
+     "low": 0.7212360567318137,
+     "high": 0.7735310777339257,
+     "verdict": "깨짐"
+    },
+    "ledger": {
+     "answered_ok": 197,
+     "missed": 585,
+     "saved": 170,
+     "wasted": 41
+    },
+    "breakeven": 1.2411764705882353,
+    "random_p": 0.04783520378735374,
+    "beats_random": true,
+    "max_cd_rel_answered": 0.3089734448288646,
+    "max_cl_abs_answered": 0.02011263086,
+    "quiet_failures": 616,
+    "quiet_failures_saved": 60,
+    "other_criteria": {
+     "strict": {
+      "answer_all": {
+       "n": 993,
+       "failures": 898,
+       "rate": 0.904330312185297,
+       "low": 0.8875687175712763,
+       "high": 0.9192821102833946,
+       "verdict": "깨짐"
+      },
+      "answered": {
+       "n": 782,
+       "failures": 703,
+       "rate": 0.8989769820971867,
+       "low": 0.8794758497582013,
+       "high": 0.9162023010475864,
+       "verdict": "깨짐"
+      },
+      "ledger": {
+       "answered_ok": 79,
+       "missed": 703,
+       "saved": 195,
+       "wasted": 16
+      }
+     },
+     "loose": {
+      "answer_all": {
+       "n": 993,
+       "failures": 475,
+       "rate": 0.4783484390735146,
+       "low": 0.4518435166255601,
+       "high": 0.5049487110307943,
+       "verdict": "깨짐"
+      },
+      "answered": {
+       "n": 782,
+       "failures": 357,
+       "rate": 0.45652173913043476,
+       "low": 0.4267420198467561,
+       "high": 0.4865452617057777,
+       "verdict": "깨짐"
+      },
+      "ledger": {
+       "answered_ok": 425,
+       "missed": 357,
+       "saved": 118,
+       "wasted": 93
+      }
+     }
+    },
+    "accuracy": {
+     "M0": {
+      "cd_rel_median": 0.24001855458630694,
+      "cd_rel_p95": 0.5405086877479743,
+      "cl_abs_median": 0.46988222879999997,
+      "cl_abs_p95": 1.00521469208
+     },
+     "M1": {
+      "cd_rel_median": 0.024447080370725627,
+      "cd_rel_p95": 0.08276865479095867,
+      "cl_abs_median": 0.010409458799999993,
+      "cl_abs_p95": 0.03129405979999986
+     },
+     "M2": {
+      "cd_rel_median": 0.09634215192121376,
+      "cd_rel_p95": 0.22694030819563907,
+      "cl_abs_median": 0.0005776550000000658,
+      "cl_abs_p95": 0.00419048974799997
+     },
+     "M3": {
+      "cd_rel_median": 0.00979413503950255,
+      "cd_rel_p95": 0.03828484017513909,
+      "cl_abs_median": 0.023618536800000034,
+      "cl_abs_p95": 0.11222375887999987
+     }
+    },
+    "interval": {
+     "cl_covered": 0.9274924471299094,
+     "cl_width": 0.006409220265827796,
+     "cd_covered": 0.8972809667673716,
+     "cd_width": 0.004636867317308157,
+     "cd_width_rel": 0.3778436073119875
+    },
+    "below_turbulent_flat_plate": 24
+   }
+  },
+  "signals": {
+   "all": {
+    "s_alpha": {
+     "stopped": 200,
+     "saved": 138,
+     "failures": 762,
+     "saved_share_95": [
+      0.15438000448949113,
+      0.21031857962712197
+     ]
+    },
+    "s_j": {
+     "stopped": 200,
+     "saved": 160,
+     "failures": 762,
+     "saved_share_95": [
+      0.18156732863862515,
+      0.2406445552667717
+     ]
+    },
+    "s_distance": {
+     "stopped": 200,
+     "saved": 150,
+     "failures": 762,
+     "saved_share_95": [
+      0.1691801225755476,
+      0.22688913672366595
+     ]
+    },
+    "s_gp": {
+     "stopped": 200,
+     "saved": 161,
+     "failures": 762,
+     "saved_share_95": [
+      0.18280858832069324,
+      0.24201757541533067
+     ]
+    },
+    "s_nf_gap": {
+     "stopped": 200,
+     "saved": 166,
+     "failures": 762,
+     "saved_share_95": [
+      0.18902155887399627,
+      0.24887604750025666
+     ]
+    },
+    "s_nf_conf": {
+     "stopped": 200,
+     "saved": 136,
+     "failures": 762,
+     "saved_share_95": [
+      0.15192060442127236,
+      0.20754959147695992
+     ]
+    },
+    "oracle": {
+     "stopped": 200,
+     "saved": 200,
+     "failures": 762,
+     "saved_share_95": [
+      0.23154154071825378,
+      0.29524346079330765
+     ]
+    },
+    "random": {
+     "stopped": 200,
+     "saved": 152.4,
+     "failures": 762,
+     "saved_95": [
+      142,
+      163
+     ]
+    }
+   },
+   "without_target": {
+    "s_alpha": {
+     "stopped": 200,
+     "saved": 138,
+     "failures": 750,
+     "saved_share_95": [
+      0.15688872623043232,
+      0.21362206974912765
+     ]
+    },
+    "s_j": {
+     "stopped": 193,
+     "saved": 153,
+     "failures": 750,
+     "saved_share_95": [
+      0.17570397433516083,
+      0.2346451997189554
+     ]
+    },
+    "s_distance": {
+     "stopped": 194,
+     "saved": 145,
+     "failures": 750,
+     "saved_share_95": [
+      0.16565475906178675,
+      0.2234471708530566
+     ]
+    },
+    "s_gp": {
+     "stopped": 196,
+     "saved": 157,
+     "failures": 750,
+     "saved_share_95": [
+      0.18074035343415126,
+      0.24023252667138384
+     ]
+    },
+    "s_nf_gap": {
+     "stopped": 191,
+     "saved": 157,
+     "failures": 750,
+     "saved_share_95": [
+      0.18074035343415126,
+      0.24023252667138384
+     ]
+    },
+    "s_nf_conf": {
+     "stopped": 197,
+     "saved": 134,
+     "failures": 750,
+     "saved_share_95": [
+      0.1518914848871662,
+      0.20799590181470645
+     ]
+    },
+    "oracle": {
+     "stopped": 192,
+     "saved": 192,
+     "failures": 750,
+     "saved_share_95": [
+      0.22511019350771075,
+      0.2888219931517167
+     ]
+    },
+    "random": {
+     "stopped": 192,
+     "saved": 145.89665653495442,
+     "failures": 750,
+     "saved_95": [
+      135,
+      156
+     ]
+    }
+   },
+   "outside_dev": {
+    "s_alpha": {
+     "stopped": 151,
+     "saved": 115,
+     "failures": 529,
+     "saved_share_95": [
+      0.18295853643520896,
+      0.25501637552476286
+     ]
+    },
+    "s_j": {
+     "stopped": 155,
+     "saved": 130,
+     "failures": 529,
+     "saved_share_95": [
+      0.2096209761701862,
+      0.2847404030913574
+     ]
+    },
+    "s_distance": {
+     "stopped": 155,
+     "saved": 117,
+     "failures": 529,
+     "saved_share_95": [
+      0.18650014677529084,
+      0.2589928479924704
+     ]
+    },
+    "s_gp": {
+     "stopped": 200,
+     "saved": 161,
+     "failures": 529,
+     "saved_share_95": [
+      0.26537952737971104,
+      0.3455185516166972
+     ]
+    },
+    "s_nf_gap": {
+     "stopped": 161,
+     "saved": 142,
+     "failures": 529,
+     "saved_share_95": [
+      0.23110672719469996,
+      0.30836501363724406
+     ]
+    },
+    "s_nf_conf": {
+     "stopped": 147,
+     "saved": 107,
+     "failures": 529,
+     "saved_share_95": [
+      0.16883626511279928,
+      0.2390667256368246
+     ]
+    },
+    "oracle": {
+     "stopped": 156,
+     "saved": 156,
+     "failures": 529,
+     "saved_share_95": [
+      0.25633183485444494,
+      0.33576967872097113
+     ]
+    },
+    "random": {
+     "stopped": 156,
+     "saved": 122.62109955423477,
+     "failures": 529,
+     "saved_95": [
+      114,
+      131
+     ]
+    }
+   },
+   "without_doubtful": {
+    "s_alpha": {
+     "stopped": 193,
+     "saved": 131,
+     "failures": 755,
+     "saved_share_95": [
+      0.14715361393854395,
+      0.20244478364750068
+     ]
+    },
+    "s_j": {
+     "stopped": 194,
+     "saved": 154,
+     "failures": 755,
+     "saved_share_95": [
+      0.1757708044912271,
+      0.2345098500631542
+     ]
+    },
+    "s_distance": {
+     "stopped": 198,
+     "saved": 148,
+     "failures": 755,
+     "saved_share_95": [
+      0.16827919364846283,
+      0.2261711052798496
+     ]
+    },
+    "s_gp": {
+     "stopped": 199,
+     "saved": 160,
+     "failures": 755,
+     "saved_share_95": [
+      0.1832796144273865,
+      0.24283151618397064
+     ]
+    },
+    "s_nf_gap": {
+     "stopped": 194,
+     "saved": 160,
+     "failures": 755,
+     "saved_share_95": [
+      0.1832796144273865,
+      0.24283151618397064
+     ]
+    },
+    "s_nf_conf": {
+     "stopped": 195,
+     "saved": 131,
+     "failures": 755,
+     "saved_share_95": [
+      0.14715361393854395,
+      0.20244478364750068
+     ]
+    },
+    "oracle": {
+     "stopped": 194,
+     "saved": 194,
+     "failures": 755,
+     "saved_share_95": [
+      0.22612334508483123,
+      0.28969562080920785
+     ]
+    },
+    "random": {
+     "stopped": 194,
+     "saved": 147.50251762336353,
+     "failures": 755,
+     "saved_95": [
+      137,
+      158
+     ]
+    }
+   }
+  },
+  "j_against_alpha": {
+   "verdict": "차이를 확인하지 못했다",
+   "all": {
+    "only_j": 59,
+    "only_alpha": 37,
+    "p": 0.03154812025373351
+   },
+   "without_target": {
+    "only_j": 52,
+    "only_alpha": 37,
+    "p": 0.137367971355652
+   }
+  },
+  "stop_reasons": {
+   "leading_edge": 205,
+   "out_of_range": 12,
+   "below_floor": 0
+  },
+  "target_13": {
+   "stopped": 10,
+   "failures": 12,
+   "failures_stopped": 10
+  },
+  "repeats": {
+   "1": {
+    "answer_all": {
+     "n": 1000,
+     "failures": 751,
+     "rate": 0.751,
+     "low": 0.72747420100533,
+     "high": 0.7734242597762521,
+     "verdict": "깨짐"
+    },
+    "answered": {
+     "n": 789,
+     "failures": 582,
+     "rate": 0.7376425855513308,
+     "low": 0.7106124961876803,
+     "high": 0.7633474500637784,
+     "verdict": "깨짐"
+    },
+    "ledger": {
+     "answered_ok": 207,
+     "missed": 582,
+     "saved": 169,
+     "wasted": 42
+    },
+    "quiet_failures": 610
+   },
+   "2": {
+    "answer_all": {
+     "n": 1000,
+     "failures": 753,
+     "rate": 0.753,
+     "low": 0.7295303465758533,
+     "high": 0.7753592558406396,
+     "verdict": "깨짐"
+    },
+    "answered": {
+     "n": 787,
+     "failures": 582,
+     "rate": 0.7395171537484116,
+     "low": 0.7125053701787394,
+     "high": 0.7651897263010137,
+     "verdict": "깨짐"
+    },
+    "ledger": {
+     "answered_ok": 205,
+     "missed": 582,
+     "saved": 171,
+     "wasted": 42
+    },
+    "quiet_failures": 609
+   },
+   "3": {
+    "answer_all": {
+     "n": 1000,
+     "failures": 744,
+     "rate": 0.744,
+     "low": 0.7202827013009253,
+     "high": 0.7666467440296674,
+     "verdict": "깨짐"
+    },
+    "answered": {
+     "n": 791,
+     "failures": 578,
+     "rate": 0.7307206068268015,
+     "low": 0.7035316758652134,
+     "high": 0.756626525978072,
+     "verdict": "깨짐"
+    },
+    "ledger": {
+     "answered_ok": 213,
+     "missed": 578,
+     "saved": 166,
+     "wasted": 43
+    },
+    "quiet_failures": 605
+   },
+   "4": {
+    "answer_all": {
+     "n": 1000,
+     "failures": 759,
+     "rate": 0.759,
+     "low": 0.7357026779183987,
+     "high": 0.7811603335470954,
+     "verdict": "깨짐"
+    },
+    "answered": {
+     "n": 789,
+     "failures": 588,
+     "rate": 0.7452471482889734,
+     "low": 0.7184405740366089,
+     "high": 0.770685698861802,
+     "verdict": "깨짐"
+    },
+    "ledger": {
+     "answered_ok": 201,
+     "missed": 588,
+     "saved": 171,
+     "wasted": 40
+    },
+    "quiet_failures": 616
+   }
+  },
+  "full": {
+   "n": 200,
+   "answered_share": 0.76,
+   "answer_all": {
+    "n": 200,
+    "failures": 152,
+    "rate": 0.76,
+    "low": 0.7050998074123762,
+    "high": 0.80902932322221,
+    "verdict": "깨짐"
+   },
+   "answered": {
+    "n": 152,
+    "failures": 113,
+    "rate": 0.743421052631579,
+    "low": 0.6785672208292776,
+    "high": 0.8010051567812186,
+    "verdict": "깨짐"
+   },
+   "ledger": {
+    "answered_ok": 39,
+    "missed": 113,
+    "saved": 39,
+    "wasted": 9
+   },
+   "breakeven": 1.2307692307692308,
+   "random_p": 0.21900310180105262,
+   "beats_random": false,
+   "max_cd_rel_answered": 0.2641940572162037,
+   "max_cl_abs_answered": 0.013896803799999968,
+   "quiet_failures": 121,
+   "quiet_failures_saved": 14,
+   "other_criteria": {
+    "strict": {
+     "answer_all": {
+      "n": 200,
+      "failures": 183,
+      "rate": 0.915,
+      "low": 0.8752288668076718,
+      "high": 0.9451167221481336,
+      "verdict": "깨짐"
+     },
+     "answered": {
+      "n": 152,
+      "failures": 138,
+      "rate": 0.9078947368421053,
+      "low": 0.8597615235861837,
+      "high": 0.943455240413091,
+      "verdict": "깨짐"
+     },
+     "ledger": {
+      "answered_ok": 14,
+      "missed": 138,
+      "saved": 45,
+      "wasted": 3
+     }
+    },
+    "loose": {
+     "answer_all": {
+      "n": 200,
+      "failures": 97,
+      "rate": 0.485,
+      "low": 0.42483486944164095,
+      "high": 0.5455009804037567,
+      "verdict": "깨짐"
+     },
+     "answered": {
+      "n": 152,
+      "failures": 67,
+      "rate": 0.4407894736842105,
+      "low": 0.37258443757382254,
+      "high": 0.5107491811641767,
+      "verdict": "깨짐"
+     },
+     "ledger": {
+      "answered_ok": 85,
+      "missed": 67,
+      "saved": 30,
+      "wasted": 18
+     }
+    }
+   },
+   "accuracy": {
+    "M0": {
+     "cd_rel_median": 0.20687520796242959,
+     "cd_rel_p95": 0.5342632483136089,
+     "cl_abs_median": 0.46348405,
+     "cl_abs_p95": 1.0180030879999997
+    },
+    "M1": {
+     "cd_rel_median": 0.025622729369636776,
+     "cd_rel_p95": 0.08625491965335338,
+     "cl_abs_median": 0.011047164150000066,
+     "cl_abs_p95": 0.03327934608999983
+    },
+    "M2": {
+     "cd_rel_median": 0.0962845536809761,
+     "cd_rel_p95": 0.21991403531342196,
+     "cl_abs_median": 0.0005795099499999942,
+     "cl_abs_p95": 0.005198087619999987
+    },
+    "M3": {
+     "cd_rel_median": 0.010493288482337548,
+     "cd_rel_p95": 0.0357927822366995,
+     "cl_abs_median": 0.022426077499999975,
+     "cl_abs_p95": 0.0895706320749998
+    }
+   },
+   "interval": {
+    "cl_covered": 0.91,
+    "cl_width": 0.006117205391570002,
+    "cd_covered": 0.885,
+    "cd_width": 0.00475828276778,
+    "cd_width_rel": 0.3819581452447335
+   },
+   "below_turbulent_flat_plate": 2
+  },
+  "full_j_against_alpha": {
+   "verdict": "차이를 확인하지 못했다",
+   "all": {
+    "only_j": 13,
+    "only_alpha": 9,
+    "p": 0.5234670639038086
+   },
+   "without_target": {
+    "only_j": 13,
+    "only_alpha": 9,
+    "p": 0.5234670639038086
+   }
+  },
+  "shifts": {
+   "re_low": {
+    "box_off": {
+     "n": 254,
+     "answered_share": 0.7874015748031497,
+     "answer_all": {
+      "n": 254,
+      "failures": 201,
+      "rate": 0.7913385826771654,
+      "low": 0.744973928460275,
+      "high": 0.8325372078490365,
+      "verdict": "깨짐"
+     },
+     "answered": {
+      "n": 200,
+      "failures": 153,
+      "rate": 0.765,
+      "low": 0.7103969763569447,
+      "high": 0.8136167400854267,
+      "verdict": "깨짐"
+     },
+     "ledger": {
+      "answered_ok": 47,
+      "missed": 153,
+      "saved": 48,
+      "wasted": 6
+     },
+     "breakeven": 1.125,
+     "random_p": 0.03128595539096485,
+     "beats_random": true,
+     "max_cd_rel_answered": 0.2928375950538664,
+     "max_cl_abs_answered": 0.01459396430000004,
+     "quiet_failures": 0,
+     "quiet_failures_saved": 0,
+     "other_criteria": {
+      "strict": {
+       "answer_all": {
+        "n": 254,
+        "failures": 235,
+        "rate": 0.9251968503937008,
+        "low": 0.892169260064778,
+        "high": 0.9504648678766255,
+        "verdict": "깨짐"
+       },
+       "answered": {
+        "n": 200,
+        "failures": 183,
+        "rate": 0.915,
+        "low": 0.8752288668076718,
+        "high": 0.9451167221481336,
+        "verdict": "깨짐"
+       },
+       "ledger": {
+        "answered_ok": 17,
+        "missed": 183,
+        "saved": 52,
+        "wasted": 2
+       }
+      },
+      "loose": {
+       "answer_all": {
+        "n": 254,
+        "failures": 146,
+        "rate": 0.5748031496062992,
+        "low": 0.5213548897378371,
+        "high": 0.6269378563910895,
+        "verdict": "깨짐"
+       },
+       "answered": {
+        "n": 200,
+        "failures": 111,
+        "rate": 0.555,
+        "low": 0.49437457276692937,
+        "high": 0.6143936291315251,
+        "verdict": "깨짐"
+       },
+       "ledger": {
+        "answered_ok": 89,
+        "missed": 111,
+        "saved": 35,
+        "wasted": 19
+       }
+      }
+     },
+     "accuracy": {
+      "M0": {
+       "cd_rel_median": 0.1776322920704257,
+       "cd_rel_p95": 0.5417439360096029,
+       "cl_abs_median": 0.4789528,
+       "cl_abs_p95": 1.0327109290599998
+      },
+      "M1": {
+       "cd_rel_median": 0.10739895593165616,
+       "cd_rel_p95": 0.29970830673127397,
+       "cl_abs_median": 0.012663351530000037,
+       "cl_abs_p95": 0.040909872400000095
+      },
+      "M2": {
+       "cd_rel_median": 0.11148337344576664,
+       "cd_rel_p95": 0.2584115380443444,
+       "cl_abs_median": 0.0008565318000000044,
+       "cl_abs_p95": 0.006466728349999905
+      },
+      "M3": {
+       "cd_rel_median": 0.014257476427790183,
+       "cd_rel_p95": 0.04062603436486598,
+       "cl_abs_median": 0.02339356144999999,
+       "cl_abs_p95": 0.10249172782
+      }
+     },
+     "interval": {
+      "cl_covered": 0.8661417322834646,
+      "cl_width": 0.006532592924114175,
+      "cd_covered": 0.8661417322834646,
+      "cd_width": 0.005042975884842519,
+      "cd_width_rel": 0.3747018953852755
+     },
+     "below_turbulent_flat_plate": 7
+    },
+    "box_on": {
+     "n": 254,
+     "answered_share": 0.0,
+     "answer_all": {
+      "n": 254,
+      "failures": 201,
+      "rate": 0.7913385826771654,
+      "low": 0.744973928460275,
+      "high": 0.8325372078490365,
+      "verdict": "깨짐"
+     },
+     "answered": {
+      "n": 0,
+      "failures": 0,
+      "rate": null,
+      "low": 0.0,
+      "high": 1.0,
+      "verdict": "자료 부족"
+     },
+     "ledger": {
+      "answered_ok": 0,
+      "missed": 0,
+      "saved": 201,
+      "wasted": 53
+     },
+     "breakeven": 1.263681592039801,
+     "random_p": 1.0,
+     "beats_random": false,
+     "max_cd_rel_answered": null,
+     "max_cl_abs_answered": null,
+     "quiet_failures": 0,
+     "quiet_failures_saved": 0,
+     "other_criteria": {
+      "strict": {
+       "answer_all": {
+        "n": 254,
+        "failures": 235,
+        "rate": 0.9251968503937008,
+        "low": 0.892169260064778,
+        "high": 0.9504648678766255,
+        "verdict": "깨짐"
+       },
+       "answered": {
+        "n": 0,
+        "failures": 0,
+        "rate": null,
+        "low": 0.0,
+        "high": 1.0,
+        "verdict": "자료 부족"
+       },
+       "ledger": {
+        "answered_ok": 0,
+        "missed": 0,
+        "saved": 235,
+        "wasted": 19
+       }
+      },
+      "loose": {
+       "answer_all": {
+        "n": 254,
+        "failures": 146,
+        "rate": 0.5748031496062992,
+        "low": 0.5213548897378371,
+        "high": 0.6269378563910895,
+        "verdict": "깨짐"
+       },
+       "answered": {
+        "n": 0,
+        "failures": 0,
+        "rate": null,
+        "low": 0.0,
+        "high": 1.0,
+        "verdict": "자료 부족"
+       },
+       "ledger": {
+        "answered_ok": 0,
+        "missed": 0,
+        "saved": 146,
+        "wasted": 108
+       }
+      }
+     },
+     "accuracy": {
+      "M0": {
+       "cd_rel_median": 0.1776322920704257,
+       "cd_rel_p95": 0.5417439360096029,
+       "cl_abs_median": 0.4789528,
+       "cl_abs_p95": 1.0327109290599998
+      },
+      "M1": {
+       "cd_rel_median": 0.10739895593165616,
+       "cd_rel_p95": 0.29970830673127397,
+       "cl_abs_median": 0.012663351530000037,
+       "cl_abs_p95": 0.040909872400000095
+      },
+      "M2": {
+       "cd_rel_median": 0.11148337344576664,
+       "cd_rel_p95": 0.2584115380443444,
+       "cl_abs_median": 0.0008565318000000044,
+       "cl_abs_p95": 0.006466728349999905
+      },
+      "M3": {
+       "cd_rel_median": 0.014257476427790183,
+       "cd_rel_p95": 0.04062603436486598,
+       "cl_abs_median": 0.02339356144999999,
+       "cl_abs_p95": 0.10249172782
+      }
+     },
+     "interval": {
+      "cl_covered": 0.8661417322834646,
+      "cl_width": 0.006532592924114175,
+      "cd_covered": 0.8661417322834646,
+      "cd_width": 0.005042975884842519,
+      "cd_width_rel": 0.3747018953852755
+     },
+     "below_turbulent_flat_plate": 7
+    }
+   },
+   "re_high": {
+    "box_off": {
+     "n": 242,
+     "answered_share": 0.8429752066115702,
+     "answer_all": {
+      "n": 242,
+      "failures": 178,
+      "rate": 0.7355371900826446,
+      "low": 0.6848202231626321,
+      "high": 0.7818848326757382,
+      "verdict": "깨짐"
+     },
+     "answered": {
+      "n": 204,
+      "failures": 153,
+      "rate": 0.75,
+      "low": 0.6951278292964951,
+      "high": 0.7993446557665024,
+      "verdict": "깨짐"
+     },
+     "ledger": {
+      "answered_ok": 51,
+      "missed": 153,
+      "saved": 25,
+      "wasted": 13
+     },
+     "breakeven": 1.52,
+     "random_p": 0.9141612806884565,
+     "beats_random": false,
+     "max_cd_rel_answered": 0.2725516909220661,
+     "max_cl_abs_answered": 0.00996440799999987,
+     "quiet_failures": 0,
+     "quiet_failures_saved": 0,
+     "other_criteria": {
+      "strict": {
+       "answer_all": {
+        "n": 242,
+        "failures": 216,
+        "rate": 0.8925619834710744,
+        "low": 0.8540643079716629,
+        "high": 0.9236198064014488,
+        "verdict": "깨짐"
+       },
+       "answered": {
+        "n": 204,
+        "failures": 184,
+        "rate": 0.9019607843137255,
+        "low": 0.860730424582517,
+        "high": 0.9340771654531854,
+        "verdict": "깨짐"
+       },
+       "ledger": {
+        "answered_ok": 20,
+        "missed": 184,
+        "saved": 32,
+        "wasted": 6
+       }
+      },
+      "loose": {
+       "answer_all": {
+        "n": 242,
+        "failures": 97,
+        "rate": 0.40082644628099173,
+        "low": 0.3480698784067997,
+        "high": 0.4554132373707966,
+        "verdict": "깨짐"
+       },
+       "answered": {
+        "n": 204,
+        "failures": 79,
+        "rate": 0.3872549019607843,
+        "low": 0.3302162381533107,
+        "high": 0.4467706742344041,
+        "verdict": "깨짐"
+       },
+       "ledger": {
+        "answered_ok": 125,
+        "missed": 79,
+        "saved": 18,
+        "wasted": 20
+       }
+      }
+     },
+     "accuracy": {
+      "M0": {
+       "cd_rel_median": 0.2352332451171687,
+       "cd_rel_p95": 0.5691411743020783,
+       "cl_abs_median": 0.4802409301999999,
+       "cl_abs_p95": 0.9448467578199998
+      },
+      "M1": {
+       "cd_rel_median": 0.02912271300278002,
+       "cd_rel_p95": 0.1242945955410987,
+       "cl_abs_median": 0.009429486399999992,
+       "cl_abs_p95": 0.029705163149999887
+      },
+      "M2": {
+       "cd_rel_median": 0.08520558892231117,
+       "cd_rel_p95": 0.19153750843093129,
+       "cl_abs_median": 0.0010340672000000162,
+       "cl_abs_p95": 0.005106455299999944
+      },
+      "M3": {
+       "cd_rel_median": 0.008790306556824612,
+       "cd_rel_p95": 0.04096726984915423,
+       "cl_abs_median": 0.022956565400000017,
+       "cl_abs_p95": 0.12258259921500013
+      }
+     },
+     "interval": {
+      "cl_covered": 0.8966942148760331,
+      "cl_width": 0.006532592915537186,
+      "cd_covered": 0.9214876033057852,
+      "cd_width": 0.004387418949623966,
+      "cd_width_rel": 0.37470189540140836
+     },
+     "below_turbulent_flat_plate": 3
+    },
+    "box_on": {
+     "n": 242,
+     "answered_share": 0.0,
+     "answer_all": {
+      "n": 242,
+      "failures": 178,
+      "rate": 0.7355371900826446,
+      "low": 0.6848202231626321,
+      "high": 0.7818848326757382,
+      "verdict": "깨짐"
+     },
+     "answered": {
+      "n": 0,
+      "failures": 0,
+      "rate": null,
+      "low": 0.0,
+      "high": 1.0,
+      "verdict": "자료 부족"
+     },
+     "ledger": {
+      "answered_ok": 0,
+      "missed": 0,
+      "saved": 178,
+      "wasted": 64
+     },
+     "breakeven": 1.3595505617977528,
+     "random_p": 1.0,
+     "beats_random": false,
+     "max_cd_rel_answered": null,
+     "max_cl_abs_answered": null,
+     "quiet_failures": 0,
+     "quiet_failures_saved": 0,
+     "other_criteria": {
+      "strict": {
+       "answer_all": {
+        "n": 242,
+        "failures": 216,
+        "rate": 0.8925619834710744,
+        "low": 0.8540643079716629,
+        "high": 0.9236198064014488,
+        "verdict": "깨짐"
+       },
+       "answered": {
+        "n": 0,
+        "failures": 0,
+        "rate": null,
+        "low": 0.0,
+        "high": 1.0,
+        "verdict": "자료 부족"
+       },
+       "ledger": {
+        "answered_ok": 0,
+        "missed": 0,
+        "saved": 216,
+        "wasted": 26
+       }
+      },
+      "loose": {
+       "answer_all": {
+        "n": 242,
+        "failures": 97,
+        "rate": 0.40082644628099173,
+        "low": 0.3480698784067997,
+        "high": 0.4554132373707966,
+        "verdict": "깨짐"
+       },
+       "answered": {
+        "n": 0,
+        "failures": 0,
+        "rate": null,
+        "low": 0.0,
+        "high": 1.0,
+        "verdict": "자료 부족"
+       },
+       "ledger": {
+        "answered_ok": 0,
+        "missed": 0,
+        "saved": 97,
+        "wasted": 145
+       }
+      }
+     },
+     "accuracy": {
+      "M0": {
+       "cd_rel_median": 0.2352332451171687,
+       "cd_rel_p95": 0.5691411743020783,
+       "cl_abs_median": 0.4802409301999999,
+       "cl_abs_p95": 0.9448467578199998
+      },
+      "M1": {
+       "cd_rel_median": 0.02912271300278002,
+       "cd_rel_p95": 0.1242945955410987,
+       "cl_abs_median": 0.009429486399999992,
+       "cl_abs_p95": 0.029705163149999887
+      },
+      "M2": {
+       "cd_rel_median": 0.08520558892231117,
+       "cd_rel_p95": 0.19153750843093129,
+       "cl_abs_median": 0.0010340672000000162,
+       "cl_abs_p95": 0.005106455299999944
+      },
+      "M3": {
+       "cd_rel_median": 0.008790306556824612,
+       "cd_rel_p95": 0.04096726984915423,
+       "cl_abs_median": 0.022956565400000017,
+       "cl_abs_p95": 0.12258259921500013
+      }
+     },
+     "interval": {
+      "cl_covered": 0.8966942148760331,
+      "cl_width": 0.006532592915537186,
+      "cd_covered": 0.9214876033057852,
+      "cd_width": 0.004387418949623966,
+      "cd_width_rel": 0.37470189540140836
+     },
+     "below_turbulent_flat_plate": 3
+    }
+   },
+   "aoa_low": {
+    "box_off": {
+     "n": 111,
+     "answered_share": 0.8918918918918919,
+     "answer_all": {
+      "n": 111,
+      "failures": 2,
+      "rate": 0.018018018018018018,
+      "low": 0.0032108123778001305,
+      "high": 0.05563123309567541,
+      "verdict": "보류"
+     },
+     "answered": {
+      "n": 99,
+      "failures": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.029806673773350886,
+      "verdict": "지킴"
+     },
+     "ledger": {
+      "answered_ok": 99,
+      "missed": 0,
+      "saved": 2,
+      "wasted": 10
+     },
+     "breakeven": 6.0,
+     "random_p": 0.010810810810810811,
+     "beats_random": true,
+     "max_cd_rel_answered": 0.023792476706723353,
+     "max_cl_abs_answered": 0.008811366200000004,
+     "quiet_failures": 0,
+     "quiet_failures_saved": 0,
+     "other_criteria": {
+      "strict": {
+       "answer_all": {
+        "n": 111,
+        "failures": 4,
+        "rate": 0.036036036036036036,
+        "low": 0.01240108667520039,
+        "high": 0.08056423492403714,
+        "verdict": "보류"
+       },
+       "answered": {
+        "n": 99,
+        "failures": 1,
+        "rate": 0.010101010101010102,
+        "low": 0.0005179798867979514,
+        "high": 0.047021239728140644,
+        "verdict": "지킴"
+       },
+       "ledger": {
+        "answered_ok": 98,
+        "missed": 1,
+        "saved": 3,
+        "wasted": 9
+       }
+      },
+      "loose": {
+       "answer_all": {
+        "n": 111,
+        "failures": 2,
+        "rate": 0.018018018018018018,
+        "low": 0.0032108123778001305,
+        "high": 0.05563123309567541,
+        "verdict": "보류"
+       },
+       "answered": {
+        "n": 99,
+        "failures": 0,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.029806673773350886,
+        "verdict": "지킴"
+       },
+       "ledger": {
+        "answered_ok": 99,
+        "missed": 0,
+        "saved": 2,
+        "wasted": 10
+       }
+      }
+     },
+     "accuracy": {
+      "M0": {
+       "cd_rel_median": 0.23135710018496258,
+       "cd_rel_p95": 0.43365031745606186,
+       "cl_abs_median": 0.8999301565,
+       "cl_abs_p95": 1.1664624065
+      },
+      "M1": {
+       "cd_rel_median": 0.033588348807624735,
+       "cd_rel_p95": 0.09731116294179926,
+       "cl_abs_median": 0.016781128899999997,
+       "cl_abs_p95": 0.054460308549999975
+      },
+      "M2": {
+       "cd_rel_median": 0.0011974637214163808,
+       "cd_rel_p95": 0.010459553163764734,
+       "cl_abs_median": 0.0011395767000000057,
+       "cl_abs_p95": 0.004012867949999978
+      },
+      "M3": {
+       "cd_rel_median": 0.012322509343611454,
+       "cd_rel_p95": 0.03035847477400644,
+       "cl_abs_median": 0.010817774700000005,
+       "cl_abs_p95": 0.045948436300000006
+      }
+     },
+     "interval": {
+      "cl_covered": 0.8198198198198198,
+      "cl_width": 0.004543650439747744,
+      "cd_covered": 0.8018018018018018,
+      "cd_width": 6.82467312252253e-05,
+      "cd_width_rel": 0.00725704131926584
+     },
+     "below_turbulent_flat_plate": 0
+    },
+    "box_on": {
+     "n": 111,
+     "answered_share": 0.0,
+     "answer_all": {
+      "n": 111,
+      "failures": 2,
+      "rate": 0.018018018018018018,
+      "low": 0.0032108123778001305,
+      "high": 0.05563123309567541,
+      "verdict": "보류"
+     },
+     "answered": {
+      "n": 0,
+      "failures": 0,
+      "rate": null,
+      "low": 0.0,
+      "high": 1.0,
+      "verdict": "자료 부족"
+     },
+     "ledger": {
+      "answered_ok": 0,
+      "missed": 0,
+      "saved": 2,
+      "wasted": 109
+     },
+     "breakeven": 55.5,
+     "random_p": 1.0,
+     "beats_random": false,
+     "max_cd_rel_answered": null,
+     "max_cl_abs_answered": null,
+     "quiet_failures": 0,
+     "quiet_failures_saved": 0,
+     "other_criteria": {
+      "strict": {
+       "answer_all": {
+        "n": 111,
+        "failures": 4,
+        "rate": 0.036036036036036036,
+        "low": 0.01240108667520039,
+        "high": 0.08056423492403714,
+        "verdict": "보류"
+       },
+       "answered": {
+        "n": 0,
+        "failures": 0,
+        "rate": null,
+        "low": 0.0,
+        "high": 1.0,
+        "verdict": "자료 부족"
+       },
+       "ledger": {
+        "answered_ok": 0,
+        "missed": 0,
+        "saved": 4,
+        "wasted": 107
+       }
+      },
+      "loose": {
+       "answer_all": {
+        "n": 111,
+        "failures": 2,
+        "rate": 0.018018018018018018,
+        "low": 0.0032108123778001305,
+        "high": 0.05563123309567541,
+        "verdict": "보류"
+       },
+       "answered": {
+        "n": 0,
+        "failures": 0,
+        "rate": null,
+        "low": 0.0,
+        "high": 1.0,
+        "verdict": "자료 부족"
+       },
+       "ledger": {
+        "answered_ok": 0,
+        "missed": 0,
+        "saved": 2,
+        "wasted": 109
+       }
+      }
+     },
+     "accuracy": {
+      "M0": {
+       "cd_rel_median": 0.23135710018496258,
+       "cd_rel_p95": 0.43365031745606186,
+       "cl_abs_median": 0.8999301565,
+       "cl_abs_p95": 1.1664624065
+      },
+      "M1": {
+       "cd_rel_median": 0.033588348807624735,
+       "cd_rel_p95": 0.09731116294179926,
+       "cl_abs_median": 0.016781128899999997,
+       "cl_abs_p95": 0.054460308549999975
+      },
+      "M2": {
+       "cd_rel_median": 0.0011974637214163808,
+       "cd_rel_p95": 0.010459553163764734,
+       "cl_abs_median": 0.0011395767000000057,
+       "cl_abs_p95": 0.004012867949999978
+      },
+      "M3": {
+       "cd_rel_median": 0.012322509343611454,
+       "cd_rel_p95": 0.03035847477400644,
+       "cl_abs_median": 0.010817774700000005,
+       "cl_abs_p95": 0.045948436300000006
+      }
+     },
+     "interval": {
+      "cl_covered": 0.8198198198198198,
+      "cl_width": 0.004543650439747744,
+      "cd_covered": 0.8018018018018018,
+      "cd_width": 6.82467312252253e-05,
+      "cd_width_rel": 0.00725704131926584
+     },
+     "below_turbulent_flat_plate": 0
+    }
+   },
+   "aoa_high": {
+    "box_off": {
+     "n": 85,
+     "answered_share": 0.047058823529411764,
+     "answer_all": {
+      "n": 85,
+      "failures": 2,
+      "rate": 0.023529411764705882,
+      "low": 0.004196713094444613,
+      "high": 0.07221851172193029,
+      "verdict": "보류"
+     },
+     "answered": {
+      "n": 4,
+      "failures": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.527129195498412,
+      "verdict": "자료 부족"
+     },
+     "ledger": {
+      "answered_ok": 4,
+      "missed": 0,
+      "saved": 2,
+      "wasted": 79
+     },
+     "breakeven": 40.5,
+     "random_p": 0.907563025210084,
+     "beats_random": false,
+     "max_cd_rel_answered": 0.010091185666952773,
+     "max_cl_abs_answered": 0.0039004559999999966,
+     "quiet_failures": 0,
+     "quiet_failures_saved": 0,
+     "other_criteria": {
+      "strict": {
+       "answer_all": {
+        "n": 85,
+        "failures": 22,
+        "rate": 0.25882352941176473,
+        "low": 0.18218886713732355,
+        "high": 0.3485315350862638,
+        "verdict": "깨짐"
+       },
+       "answered": {
+        "n": 4,
+        "failures": 0,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.527129195498412,
+        "verdict": "자료 부족"
+       },
+       "ledger": {
+        "answered_ok": 4,
+        "missed": 0,
+        "saved": 22,
+        "wasted": 59
+       }
+      },
+      "loose": {
+       "answer_all": {
+        "n": 85,
+        "failures": 0,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.034630074970687034,
+        "verdict": "지킴"
+       },
+       "answered": {
+        "n": 4,
+        "failures": 0,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.527129195498412,
+        "verdict": "자료 부족"
+       },
+       "ledger": {
+        "answered_ok": 4,
+        "missed": 0,
+        "saved": 0,
+        "wasted": 81
+       }
+      }
+     },
+     "accuracy": {
+      "M0": {
+       "cd_rel_median": 0.4966120843805657,
+       "cd_rel_p95": 0.6413281283251111,
+       "cl_abs_median": 0.7953315434999999,
+       "cl_abs_p95": 1.1356287434999999
+      },
+      "M1": {
+       "cd_rel_median": 0.02899014296181801,
+       "cd_rel_p95": 0.19015020355111387,
+       "cl_abs_median": 0.03193678599999994,
+       "cl_abs_p95": 0.09352760860000009
+      },
+      "M2": {
+       "cd_rel_median": 0.005275462380063489,
+       "cd_rel_p95": 0.02606628527757361,
+       "cl_abs_median": 0.0026024730000000496,
+       "cl_abs_p95": 0.022497869800000053
+      },
+      "M3": {
+       "cd_rel_median": 0.019811610266685764,
+       "cd_rel_p95": 0.09129881398906749,
+       "cl_abs_median": 0.049835652999999924,
+       "cl_abs_p95": 0.16500643640000007
+      }
+     },
+     "interval": {
+      "cl_covered": 0.4588235294117647,
+      "cl_width": 0.0045436504235294,
+      "cd_covered": 0.36470588235294116,
+      "cd_width": 0.00016949330200000015,
+      "cd_width_rel": 0.007257041355159959
+     },
+     "below_turbulent_flat_plate": 0
+    },
+    "box_on": {
+     "n": 85,
+     "answered_share": 0.0,
+     "answer_all": {
+      "n": 85,
+      "failures": 2,
+      "rate": 0.023529411764705882,
+      "low": 0.004196713094444613,
+      "high": 0.07221851172193029,
+      "verdict": "보류"
+     },
+     "answered": {
+      "n": 0,
+      "failures": 0,
+      "rate": null,
+      "low": 0.0,
+      "high": 1.0,
+      "verdict": "자료 부족"
+     },
+     "ledger": {
+      "answered_ok": 0,
+      "missed": 0,
+      "saved": 2,
+      "wasted": 83
+     },
+     "breakeven": 42.5,
+     "random_p": 1.0,
+     "beats_random": false,
+     "max_cd_rel_answered": null,
+     "max_cl_abs_answered": null,
+     "quiet_failures": 0,
+     "quiet_failures_saved": 0,
+     "other_criteria": {
+      "strict": {
+       "answer_all": {
+        "n": 85,
+        "failures": 22,
+        "rate": 0.25882352941176473,
+        "low": 0.18218886713732355,
+        "high": 0.3485315350862638,
+        "verdict": "깨짐"
+       },
+       "answered": {
+        "n": 0,
+        "failures": 0,
+        "rate": null,
+        "low": 0.0,
+        "high": 1.0,
+        "verdict": "자료 부족"
+       },
+       "ledger": {
+        "answered_ok": 0,
+        "missed": 0,
+        "saved": 22,
+        "wasted": 63
+       }
+      },
+      "loose": {
+       "answer_all": {
+        "n": 85,
+        "failures": 0,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.034630074970687034,
+        "verdict": "지킴"
+       },
+       "answered": {
+        "n": 0,
+        "failures": 0,
+        "rate": null,
+        "low": 0.0,
+        "high": 1.0,
+        "verdict": "자료 부족"
+       },
+       "ledger": {
+        "answered_ok": 0,
+        "missed": 0,
+        "saved": 0,
+        "wasted": 85
+       }
+      }
+     },
+     "accuracy": {
+      "M0": {
+       "cd_rel_median": 0.4966120843805657,
+       "cd_rel_p95": 0.6413281283251111,
+       "cl_abs_median": 0.7953315434999999,
+       "cl_abs_p95": 1.1356287434999999
+      },
+      "M1": {
+       "cd_rel_median": 0.02899014296181801,
+       "cd_rel_p95": 0.19015020355111387,
+       "cl_abs_median": 0.03193678599999994,
+       "cl_abs_p95": 0.09352760860000009
+      },
+      "M2": {
+       "cd_rel_median": 0.005275462380063489,
+       "cd_rel_p95": 0.02606628527757361,
+       "cl_abs_median": 0.0026024730000000496,
+       "cl_abs_p95": 0.022497869800000053
+      },
+      "M3": {
+       "cd_rel_median": 0.019811610266685764,
+       "cd_rel_p95": 0.09129881398906749,
+       "cl_abs_median": 0.049835652999999924,
+       "cl_abs_p95": 0.16500643640000007
+      }
+     },
+     "interval": {
+      "cl_covered": 0.4588235294117647,
+      "cl_width": 0.0045436504235294,
+      "cd_covered": 0.36470588235294116,
+      "cd_width": 0.00016949330200000015,
+      "cd_width_rel": 0.007257041355159959
+     },
+     "below_turbulent_flat_plate": 0
+    }
+   }
+  },
+  "symmetry": {
+   "cl_zero": 0.003973465904413422,
+   "cl_odd": 0.006685908850018574,
+   "cd_even_rel": 0.4941925927194508
+  }
+ },
+ "posthoc": {
+  "label": "사후 결과",
+  "commit": "d776cdca45d3ae757aa458058816611fcad72533",
+  "finished": "2026-12-30T10:38:43",
+  "verdicts": {
+   "1": "지킴",
+   "2": "지킴",
+   "3": "무작위보다 낫다",
+   "4": "차이를 확인하지 못했다",
+   "5": {
+    "re_low": "깨짐",
+    "re_high": "보류",
+    "aoa_low": "지킴",
+    "aoa_high": "자료 부족"
+   }
+  },
+  "rows": {
+   "all": {
+    "n": 1000,
+    "answered_share": 0.784,
+    "answer_all": {
+     "n": 1000,
+     "failures": 36,
+     "rate": 0.036,
+     "low": 0.02684305934176889,
+     "high": 0.047265106645715683,
+     "verdict": "지킴"
+    },
+    "answered": {
+     "n": 784,
+     "failures": 17,
+     "rate": 0.021683673469387755,
+     "low": 0.0138624088654711,
+     "high": 0.03234798241450482,
+     "verdict": "지킴"
+    },
+    "ledger": {
+     "answered_ok": 767,
+     "missed": 17,
+     "saved": 19,
+     "wasted": 197
+    },
+    "breakeven": 11.368421052631579,
+    "random_p": 2.771888628226513e-05,
+    "beats_random": true,
+    "max_cd_rel_answered": 0.32377727916458765,
+    "max_cl_abs_answered": 0.0201123156,
+    "quiet_failures": 23,
+    "quiet_failures_saved": 6,
+    "other_criteria": {
+     "strict": {
+      "answer_all": {
+       "n": 1000,
+       "failures": 98,
+       "rate": 0.098,
+       "low": 0.08292878904462729,
+       "high": 0.11485700813099771,
+       "verdict": "깨짐"
+      },
+      "answered": {
+       "n": 784,
+       "failures": 49,
+       "rate": 0.0625,
+       "low": 0.048887616755380434,
+       "high": 0.07862732930747061,
+       "verdict": "보류"
+      },
+      "ledger": {
+       "answered_ok": 735,
+       "missed": 49,
+       "saved": 49,
+       "wasted": 167
+      }
+     },
+     "loose": {
+      "answer_all": {
+       "n": 1000,
+       "failures": 15,
+       "rate": 0.015,
+       "low": 0.009268430980521622,
+       "high": 0.023003548850950146,
+       "verdict": "지킴"
+      },
+      "answered": {
+       "n": 784,
+       "failures": 4,
+       "rate": 0.00510204081632653,
+       "low": 0.0017445725282365268,
+       "high": 0.011637074952398494,
+       "verdict": "지킴"
+      },
+      "ledger": {
+       "answered_ok": 780,
+       "missed": 4,
+       "saved": 11,
+       "wasted": 205
+      }
+     }
+    },
+    "accuracy": {
+     "M0": {
+      "cd_rel_median": 0.2415358127715318,
+      "cd_rel_p95": 0.5475485364940718,
+      "cl_abs_median": 0.47181885335000007,
+      "cl_abs_p95": 1.006441247475
+     },
+     "M1": {
+      "cd_rel_median": 0.024509025978362853,
+      "cd_rel_p95": 0.08389684062390451,
+      "cl_abs_median": 0.010441289149999977,
+      "cl_abs_p95": 0.03192267365000004
+     },
+     "M2": {
+      "cd_rel_median": 0.0022683325724167647,
+      "cd_rel_p95": 0.03882997941897175,
+      "cl_abs_median": 0.0005815080000000084,
+      "cl_abs_p95": 0.0044644204400000114
+     },
+     "M3": {
+      "cd_rel_median": 0.00983220535950391,
+      "cd_rel_p95": 0.03863616975093509,
+      "cl_abs_median": 0.023676344700000018,
+      "cl_abs_p95": 0.11788173585999984
+     }
+    },
+    "interval": {
+     "cl_covered": 0.924,
+     "cl_width": 0.0065159735740250024,
+     "cd_covered": 0.897,
+     "cd_width": 0.000474792293952,
+     "cd_width_rel": 0.03803158158189264
+    },
+    "below_turbulent_flat_plate": 2
+   },
+   "without_target": {
+    "n": 987,
+    "answered_share": 0.7912867274569402,
+    "answer_all": {
+     "n": 987,
+     "failures": 30,
+     "rate": 0.030395136778115502,
+     "low": 0.021961357664734314,
+     "high": 0.04100238290246205,
+     "verdict": "지킴"
+    },
+    "answered": {
+     "n": 781,
+     "failures": 17,
+     "rate": 0.02176696542893726,
+     "low": 0.013915835992272944,
+     "high": 0.032471556687092194,
+     "verdict": "지킴"
+    },
+    "ledger": {
+     "answered_ok": 764,
+     "missed": 17,
+     "saved": 13,
+     "wasted": 193
+    },
+    "breakeven": 15.846153846153847,
+    "random_p": 0.004011486284540325,
+    "beats_random": true,
+    "max_cd_rel_answered": 0.32377727916458765,
+    "max_cl_abs_answered": 0.0201123156,
+    "quiet_failures": 18,
+    "quiet_failures_saved": 1,
+    "other_criteria": {
+     "strict": {
+      "answer_all": {
+       "n": 987,
+       "failures": 89,
+       "rate": 0.09017223910840932,
+       "low": 0.07559215504623942,
+       "high": 0.10660002810904594,
+       "verdict": "깨짐"
+      },
+      "answered": {
+       "n": 781,
+       "failures": 49,
+       "rate": 0.06274007682458387,
+       "low": 0.04907664128619055,
+       "high": 0.0789267362008989,
+       "verdict": "보류"
+      },
+      "ledger": {
+       "answered_ok": 732,
+       "missed": 49,
+       "saved": 40,
+       "wasted": 166
+      }
+     },
+     "loose": {
+      "answer_all": {
+       "n": 987,
+       "failures": 9,
+       "rate": 0.00911854103343465,
+       "low": 0.004765061907508239,
+       "high": 0.01585803497632496,
+       "verdict": "지킴"
+      },
+      "answered": {
+       "n": 781,
+       "failures": 4,
+       "rate": 0.005121638924455826,
+       "low": 0.0017512808614351058,
+       "high": 0.011681627976896293,
+       "verdict": "지킴"
+      },
+      "ledger": {
+       "answered_ok": 777,
+       "missed": 4,
+       "saved": 5,
+       "wasted": 201
+      }
+     }
+    },
+    "accuracy": {
+     "M0": {
+      "cd_rel_median": 0.23762279575627043,
+      "cd_rel_p95": 0.5441112088811957,
+      "cl_abs_median": 0.46778087100000004,
+      "cl_abs_p95": 1.0030798286
+     },
+     "M1": {
+      "cd_rel_median": 0.024453909192768575,
+      "cd_rel_p95": 0.08358069414097294,
+      "cl_abs_median": 0.010397123499999994,
+      "cl_abs_p95": 0.03136330489999986
+     },
+     "M2": {
+      "cd_rel_median": 0.0022306235975089184,
+      "cd_rel_p95": 0.030440622286661962,
+      "cl_abs_median": 0.0005755214000000008,
+      "cl_abs_p95": 0.004131692791999967
+     },
+     "M3": {
+      "cd_rel_median": 0.009746253190277443,
+      "cd_rel_p95": 0.03851102521949837,
+      "cl_abs_median": 0.023870848700000002,
+      "cl_abs_p95": 0.11895864103999988
+     }
+    },
+    "interval": {
+     "cl_covered": 0.92806484295846,
+     "cl_width": 0.006519318351342455,
+     "cd_covered": 0.9047619047619048,
+     "cd_width": 0.00047600687595238095,
+     "cd_width_rel": 0.03803411715340924
+    },
+    "below_turbulent_flat_plate": 2
+   },
+   "outside_dev": {
+    "n": 673,
+    "answered_share": 0.7473997028231798,
+    "answer_all": {
+     "n": 673,
+     "failures": 32,
+     "rate": 0.0475482912332838,
+     "low": 0.0348187293687917,
+     "high": 0.06334275808532394,
+     "verdict": "보류"
+    },
+    "answered": {
+     "n": 503,
+     "failures": 14,
+     "rate": 0.027833001988071572,
+     "low": 0.01690358818695468,
+     "high": 0.04317038511264253,
+     "verdict": "지킴"
+    },
+    "ledger": {
+     "answered_ok": 489,
+     "missed": 14,
+     "saved": 18,
+     "wasted": 152
+    },
+    "breakeven": 9.444444444444445,
+    "random_p": 0.00012482339967336182,
+    "beats_random": true,
+    "max_cd_rel_answered": 0.32377727916458765,
+    "max_cl_abs_answered": 0.0201123156,
+    "quiet_failures": 20,
+    "quiet_failures_saved": 6,
+    "other_criteria": {
+     "strict": {
+      "answer_all": {
+       "n": 673,
+       "failures": 83,
+       "rate": 0.12332838038632987,
+       "low": 0.10299442268279368,
+       "high": 0.14615703066576233,
+       "verdict": "깨짐"
+      },
+      "answered": {
+       "n": 503,
+       "failures": 36,
+       "rate": 0.07157057654075547,
+       "low": 0.05359129769602571,
+       "high": 0.09341968219088491,
+       "verdict": "깨짐"
+      },
+      "ledger": {
+       "answered_ok": 467,
+       "missed": 36,
+       "saved": 47,
+       "wasted": 123
+      }
+     },
+     "loose": {
+      "answer_all": {
+       "n": 673,
+       "failures": 14,
+       "rate": 0.020802377414561663,
+       "low": 0.012619146733726598,
+       "high": 0.03233006781249038,
+       "verdict": "지킴"
+      },
+      "answered": {
+       "n": 503,
+       "failures": 4,
+       "rate": 0.007952286282306162,
+       "low": 0.0027207640182539796,
+       "high": 0.01810478389732869,
+       "verdict": "지킴"
+      },
+      "ledger": {
+       "answered_ok": 499,
+       "missed": 4,
+       "saved": 10,
+       "wasted": 160
+      }
+     }
+    },
+    "accuracy": {
+     "M0": {
+      "cd_rel_median": 0.24308385238260755,
+      "cd_rel_p95": 0.5601263218553953,
+      "cl_abs_median": 0.5365035712,
+      "cl_abs_p95": 1.039176871
+     },
+     "M1": {
+      "cd_rel_median": 0.02573624965991539,
+      "cd_rel_p95": 0.08729581861795957,
+      "cl_abs_median": 0.010840257999999992,
+      "cl_abs_p95": 0.03529321261999996
+     },
+     "M2": {
+      "cd_rel_median": 0.0026601503185242903,
+      "cd_rel_p95": 0.04418641046457876,
+      "cl_abs_median": 0.0006821179099999949,
+      "cl_abs_p95": 0.0050269530000000414
+     },
+     "M3": {
+      "cd_rel_median": 0.011981456935313828,
+      "cd_rel_p95": 0.0431205806087663,
+      "cl_abs_median": 0.02291019400000005,
+      "cl_abs_p95": 0.12006711336
+     }
+    },
+    "interval": {
+     "cl_covered": 0.9049034175334324,
+     "cl_width": 0.006514405916243687,
+     "cd_covered": 0.8722139673105498,
+     "cd_width": 0.0004946935829494799,
+     "cd_width_rel": 0.038052945261836495
+    },
+    "below_turbulent_flat_plate": 1
+   },
+   "without_doubtful": {
+    "n": 993,
+    "answered_share": 0.7875125881168177,
+    "answer_all": {
+     "n": 993,
+     "failures": 34,
+     "rate": 0.03423967774420947,
+     "low": 0.025288954247806205,
+     "high": 0.045324997519515645,
+     "verdict": "지킴"
+    },
+    "answered": {
+     "n": 782,
+     "failures": 17,
+     "rate": 0.021739130434782608,
+     "low": 0.013897981249423198,
+     "high": 0.032430260495291914,
+     "verdict": "지킴"
+    },
+    "ledger": {
+     "answered_ok": 765,
+     "missed": 17,
+     "saved": 17,
+     "wasted": 194
+    },
+    "breakeven": 12.411764705882353,
+    "random_p": 0.00014723004870314087,
+    "beats_random": true,
+    "max_cd_rel_answered": 0.32377727916458765,
+    "max_cl_abs_answered": 0.0201123156,
+    "quiet_failures": 23,
+    "quiet_failures_saved": 6,
+    "other_criteria": {
+     "strict": {
+      "answer_all": {
+       "n": 993,
+       "failures": 94,
+       "rate": 0.094662638469285,
+       "low": 0.07978556622009626,
+       "high": 0.11135435097968334,
+       "verdict": "깨짐"
+      },
+      "answered": {
+       "n": 782,
+       "failures": 49,
+       "rate": 0.06265984654731457,
+       "low": 0.049013470887724515,
+       "high": 0.07882668090644537,
+       "verdict": "보류"
+      },
+      "ledger": {
+       "answered_ok": 733,
+       "missed": 49,
+       "saved": 45,
+       "wasted": 166
+      }
+     },
+     "loose": {
+      "answer_all": {
+       "n": 993,
+       "failures": 14,
+       "rate": 0.014098690835850957,
+       "low": 0.008543174296220743,
+       "high": 0.021953194780203834,
+       "verdict": "지킴"
+      },
+      "answered": {
+       "n": 782,
+       "failures": 4,
+       "rate": 0.005115089514066497,
+       "low": 0.0017490390254167381,
+       "high": 0.011666739112187291,
+       "verdict": "지킴"
+      },
+      "ledger": {
+       "answered_ok": 778,
+       "missed": 4,
+       "saved": 10,
+       "wasted": 201
+      }
+     }
+    },
+    "accuracy": {
+     "M0": {
+      "cd_rel_median": 0.24001855458630694,
+      "cd_rel_p95": 0.5405086877479743,
+      "cl_abs_median": 0.46988222879999997,
+      "cl_abs_p95": 1.00521469208
+     },
+     "M1": {
+      "cd_rel_median": 0.024447080370725627,
+      "cd_rel_p95": 0.08276865479095867,
+      "cl_abs_median": 0.010409458799999993,
+      "cl_abs_p95": 0.03129405979999986
+     },
+     "M2": {
+      "cd_rel_median": 0.002257200990836039,
+      "cd_rel_p95": 0.03338088261534695,
+      "cl_abs_median": 0.0005776910000001578,
+      "cl_abs_p95": 0.0041903649719999755
+     },
+     "M3": {
+      "cd_rel_median": 0.00979413503950255,
+      "cd_rel_p95": 0.03828484017513909,
+      "cl_abs_median": 0.023618536800000034,
+      "cl_abs_p95": 0.11222375887999987
+     }
+    },
+    "interval": {
+     "cl_covered": 0.9274924471299094,
+     "cl_width": 0.006518459185322258,
+     "cd_covered": 0.9003021148036254,
+     "cd_width": 0.0004713802428418932,
+     "cd_width_rel": 0.03803485129615713
+    },
+    "below_turbulent_flat_plate": 2
+   }
+  },
+  "signals": {
+   "all": {
+    "s_alpha": {
+     "stopped": 200,
+     "saved": 8,
+     "failures": 36,
+     "saved_share_95": [
+      0.10115053034491285,
+      0.3915176491573509
+     ]
+    },
+    "s_j": {
+     "stopped": 200,
+     "saved": 15,
+     "failures": 36,
+     "saved_share_95": [
+      0.25514104832628326,
+      0.5924347591082234
+     ]
+    },
+    "s_distance": {
+     "stopped": 200,
+     "saved": 15,
+     "failures": 36,
+     "saved_share_95": [
+      0.25514104832628326,
+      0.5924347591082234
+     ]
+    },
+    "s_gp": {
+     "stopped": 200,
+     "saved": 24,
+     "failures": 36,
+     "saved_share_95": [
+      0.49029745334810876,
+      0.8144381901741213
+     ]
+    },
+    "s_nf_gap": {
+     "stopped": 200,
+     "saved": 22,
+     "failures": 36,
+     "saved_share_95": [
+      0.4346380474484252,
+      0.7685755983378589
+     ]
+    },
+    "s_nf_conf": {
+     "stopped": 200,
+     "saved": 3,
+     "failures": 36,
+     "saved_share_95": [
+      0.017526495923934536,
+      0.22468976055697307
+     ]
+    },
+    "oracle": {
+     "stopped": 200,
+     "saved": 36,
+     "failures": 36,
+     "saved_share_95": [
+      0.9026062440854073,
+      1.0
+     ]
+    },
+    "random": {
+     "stopped": 200,
+     "saved": 7.2,
+     "failures": 36,
+     "saved_95": [
+      3,
+      12
+     ]
+    }
+   },
+   "without_target": {
+    "s_alpha": {
+     "stopped": 200,
+     "saved": 8,
+     "failures": 30,
+     "saved_share_95": [
+      0.12279480987236484,
+      0.45889365139477417
+     ]
+    },
+    "s_j": {
+     "stopped": 193,
+     "saved": 10,
+     "failures": 30,
+     "saved_share_95": [
+      0.1728742215260393,
+      0.5281200447898805
+     ]
+    },
+    "s_distance": {
+     "stopped": 194,
+     "saved": 14,
+     "failures": 30,
+     "saved_share_95": [
+      0.2834180791835376,
+      0.6567447618391222
+     ]
+    },
+    "s_gp": {
+     "stopped": 192,
+     "saved": 21,
+     "failures": 30,
+     "saved_share_95": [
+      0.5060409585370981,
+      0.8526548152452987
+     ]
+    },
+    "s_nf_gap": {
+     "stopped": 194,
+     "saved": 16,
+     "failures": 30,
+     "saved_share_95": [
+      0.3432552381608776,
+      0.7165819208164623
+     ]
+    },
+    "s_nf_conf": {
+     "stopped": 197,
+     "saved": 2,
+     "failures": 30,
+     "saved_share_95": [
+      0.008178134460656255,
+      0.22073540152296214
+     ]
+    },
+    "oracle": {
+     "stopped": 189,
+     "saved": 30,
+     "failures": 30,
+     "saved_share_95": [
+      0.8842966917779725,
+      1.0
+     ]
+    },
+    "random": {
+     "stopped": 189,
+     "saved": 5.74468085106383,
+     "failures": 30,
+     "saved_95": [
+      2,
+      10
+     ]
+    }
+   },
+   "outside_dev": {
+    "s_alpha": {
+     "stopped": 151,
+     "saved": 7,
+     "failures": 32,
+     "saved_share_95": [
+      0.09277153228453477,
+      0.39972826371210746
+     ]
+    },
+    "s_j": {
+     "stopped": 155,
+     "saved": 14,
+     "failures": 32,
+     "saved_share_95": [
+      0.2636381244109847,
+      0.6233742684099065
+     ]
+    },
+    "s_distance": {
+     "stopped": 155,
+     "saved": 13,
+     "failures": 32,
+     "saved_share_95": [
+      0.23698410055182473,
+      0.5935507534235251
+     ]
+    },
+    "s_gp": {
+     "stopped": 155,
+     "saved": 22,
+     "failures": 32,
+     "saved_share_95": [
+      0.49992241836803114,
+      0.8388152759117703
+     ]
+    },
+    "s_nf_gap": {
+     "stopped": 149,
+     "saved": 20,
+     "failures": 32,
+     "saved_share_95": [
+      0.4369224550969266,
+      0.7889996835760071
+     ]
+    },
+    "s_nf_conf": {
+     "stopped": 147,
+     "saved": 3,
+     "failures": 32,
+     "saved_share_95": [
+      0.01976718017330235,
+      0.25022695068385326
+     ]
+    },
+    "oracle": {
+     "stopped": 154,
+     "saved": 32,
+     "failures": 32,
+     "saved_share_95": [
+      0.8911188393205571,
+      1.0
+     ]
+    },
+    "random": {
+     "stopped": 154,
+     "saved": 7.3224368499257055,
+     "failures": 32,
+     "saved_95": [
+      3,
+      12
+     ]
+    }
+   },
+   "without_doubtful": {
+    "s_alpha": {
+     "stopped": 193,
+     "saved": 6,
+     "failures": 34,
+     "saved_share_95": [
+      0.06764065268275712,
+      0.3453151310681339
+     ]
+    },
+    "s_j": {
+     "stopped": 194,
+     "saved": 13,
+     "failures": 34,
+     "saved_share_95": [
+      0.22166543042549677,
+      0.56436028822861
+     ]
+    },
+    "s_distance": {
+     "stopped": 198,
+     "saved": 15,
+     "failures": 34,
+     "saved_share_95": [
+      0.27185019641486685,
+      0.6211423560429288
+     ]
+    },
+    "s_gp": {
+     "stopped": 196,
+     "saved": 23,
+     "failures": 34,
+     "saved_share_95": [
+      0.49473469910149553,
+      0.826116572506015
+     ]
+    },
+    "s_nf_gap": {
+     "stopped": 195,
+     "saved": 21,
+     "failures": 34,
+     "saved_share_95": [
+      0.4356397117713899,
+      0.7783345695745032
+     ]
+    },
+    "s_nf_conf": {
+     "stopped": 195,
+     "saved": 2,
+     "failures": 34,
+     "saved_share_95": [
+      0.007204917439049246,
+      0.19677320933513898
+     ]
+    },
+    "oracle": {
+     "stopped": 195,
+     "saved": 34,
+     "failures": 34,
+     "saved_share_95": [
+      0.8971820757409873,
+      1.0
+     ]
+    },
+    "random": {
+     "stopped": 195,
+     "saved": 6.676737160120846,
+     "failures": 34,
+     "saved_95": [
+      3,
+      11
+     ]
+    }
+   }
+  },
+  "j_against_alpha": {
+   "verdict": "차이를 확인하지 못했다",
+   "all": {
+    "only_j": 7,
+    "only_alpha": 0,
+    "p": 0.015625
+   },
+   "without_target": {
+    "only_j": 2,
+    "only_alpha": 0,
+    "p": 0.5
+   }
+  },
+  "stop_reasons": {
+   "leading_edge": 205,
+   "out_of_range": 12,
+   "below_floor": 0
+  },
+  "target_13": {
+   "stopped": 10,
+   "failures": 6,
+   "failures_stopped": 6
+  },
+  "repeats": {
+   "1": {
+    "answer_all": {
+     "n": 1000,
+     "failures": 29,
+     "rate": 0.029,
+     "low": 0.02082199169403295,
+     "high": 0.0393318759187474,
+     "verdict": "지킴"
+    },
+    "answered": {
+     "n": 789,
+     "failures": 13,
+     "rate": 0.016476552598225603,
+     "low": 0.009772768726532495,
+     "high": 0.026068533052318828,
+     "verdict": "지킴"
+    },
+    "ledger": {
+     "answered_ok": 776,
+     "missed": 13,
+     "saved": 16,
+     "wasted": 195
+    },
+    "quiet_failures": 20
+   },
+   "2": {
+    "answer_all": {
+     "n": 1000,
+     "failures": 36,
+     "rate": 0.036,
+     "low": 0.02684305934176889,
+     "high": 0.047265106645715683,
+     "verdict": "지킴"
+    },
+    "answered": {
+     "n": 787,
+     "failures": 13,
+     "rate": 0.016518424396442185,
+     "low": 0.009797672905746273,
+     "high": 0.026134456220324533,
+     "verdict": "지킴"
+    },
+    "ledger": {
+     "answered_ok": 774,
+     "missed": 13,
+     "saved": 23,
+     "wasted": 190
+    },
+    "quiet_failures": 19
+   },
+   "3": {
+    "answer_all": {
+     "n": 1000,
+     "failures": 27,
+     "rate": 0.027,
+     "low": 0.019124891838234192,
+     "high": 0.03704306937436174,
+     "verdict": "지킴"
+    },
+    "answered": {
+     "n": 791,
+     "failures": 13,
+     "rate": 0.01643489254108723,
+     "low": 0.009747990832736973,
+     "high": 0.026002941615966127,
+     "verdict": "지킴"
+    },
+    "ledger": {
+     "answered_ok": 778,
+     "missed": 13,
+     "saved": 14,
+     "wasted": 195
+    },
+    "quiet_failures": 20
+   },
+   "4": {
+    "answer_all": {
+     "n": 1000,
+     "failures": 26,
+     "rate": 0.026,
+     "low": 0.018280892076998834,
+     "high": 0.035894341503599395,
+     "verdict": "지킴"
+    },
+    "answered": {
+     "n": 789,
+     "failures": 11,
+     "rate": 0.01394169835234474,
+     "low": 0.007837851259410855,
+     "high": 0.02297128101773217,
+     "verdict": "지킴"
+    },
+    "ledger": {
+     "answered_ok": 778,
+     "missed": 11,
+     "saved": 15,
+     "wasted": 196
+    },
+    "quiet_failures": 17
+   }
+  },
+  "full": {
+   "n": 200,
+   "answered_share": 0.76,
+   "answer_all": {
+    "n": 200,
+    "failures": 3,
+    "rate": 0.015,
+    "low": 0.004100613335069911,
+    "high": 0.03830970849856931,
+    "verdict": "지킴"
+   },
+   "answered": {
+    "n": 152,
+    "failures": 1,
+    "rate": 0.006578947368421052,
+    "low": 0.00033739895229592976,
+    "high": 0.03082790019260783,
+    "verdict": "지킴"
+   },
+   "ledger": {
+    "answered_ok": 151,
+    "missed": 1,
+    "saved": 2,
+    "wasted": 46
+   },
+   "breakeven": 24.0,
+   "random_p": 0.14371250190345666,
+   "beats_random": false,
+   "max_cd_rel_answered": 0.303974091112164,
+   "max_cl_abs_answered": 0.013804404699999995,
+   "quiet_failures": 1,
+   "quiet_failures_saved": 0,
+   "other_criteria": {
+    "strict": {
+     "answer_all": {
+      "n": 200,
+      "failures": 17,
+      "rate": 0.085,
+      "low": 0.054883277851866384,
+      "high": 0.1247711331923282,
+      "verdict": "깨짐"
+     },
+     "answered": {
+      "n": 152,
+      "failures": 5,
+      "rate": 0.03289473684210526,
+      "low": 0.013049216929522838,
+      "high": 0.06791641629289229,
+      "verdict": "보류"
+     },
+     "ledger": {
+      "answered_ok": 147,
+      "missed": 5,
+      "saved": 12,
+      "wasted": 36
+     }
+    },
+    "loose": {
+     "answer_all": {
+      "n": 200,
+      "failures": 1,
+      "rate": 0.005,
+      "low": 0.0002564335872234744,
+      "high": 0.02349847043495072,
+      "verdict": "지킴"
+     },
+     "answered": {
+      "n": 152,
+      "failures": 1,
+      "rate": 0.006578947368421052,
+      "low": 0.00033739895229592976,
+      "high": 0.03082790019260783,
+      "verdict": "지킴"
+     },
+     "ledger": {
+      "answered_ok": 151,
+      "missed": 1,
+      "saved": 0,
+      "wasted": 48
+     }
+    }
+   },
+   "accuracy": {
+    "M0": {
+     "cd_rel_median": 0.20687520796242959,
+     "cd_rel_p95": 0.5342632483136089,
+     "cl_abs_median": 0.46348405,
+     "cl_abs_p95": 1.0180030879999997
+    },
+    "M1": {
+     "cd_rel_median": 0.025622729369636776,
+     "cd_rel_p95": 0.08625491965335338,
+     "cl_abs_median": 0.011047164150000066,
+     "cl_abs_p95": 0.03327934608999983
+    },
+    "M2": {
+     "cd_rel_median": 0.0024282080696158004,
+     "cd_rel_p95": 0.029518249077264348,
+     "cl_abs_median": 0.0005709400000000198,
+     "cl_abs_p95": 0.005156949969999991
+    },
+    "M3": {
+     "cd_rel_median": 0.010493288482337548,
+     "cd_rel_p95": 0.0357927822366995,
+     "cl_abs_median": 0.022426077499999975,
+     "cl_abs_p95": 0.0895706320749998
+    }
+   },
+   "interval": {
+    "cl_covered": 0.91,
+    "cl_width": 0.006077982044000002,
+    "cd_covered": 0.925,
+    "cd_width": 0.000567099644755,
+    "cd_width_rel": 0.04480534111897325
+   },
+   "below_turbulent_flat_plate": 1
+  },
+  "full_j_against_alpha": {
+   "verdict": "검정하지 않음"
+  },
+  "shifts": {
+   "re_low": {
+    "box_off": {
+     "n": 254,
+     "answered_share": 0.7874015748031497,
+     "answer_all": {
+      "n": 254,
+      "failures": 77,
+      "rate": 0.3031496062992126,
+      "low": 0.2556508170981576,
+      "high": 0.3541169553636428,
+      "verdict": "깨짐"
+     },
+     "answered": {
+      "n": 200,
+      "failures": 60,
+      "rate": 0.3,
+      "low": 0.24669655335152293,
+      "high": 0.35780173276045446,
+      "verdict": "깨짐"
+     },
+     "ledger": {
+      "answered_ok": 140,
+      "missed": 60,
+      "saved": 17,
+      "wasted": 37
+     },
+     "breakeven": 3.176470588235294,
+     "random_p": 0.4776723450093027,
+     "beats_random": false,
+     "max_cd_rel_answered": 2.9410941411370306,
+     "max_cl_abs_answered": 0.01459396430000004,
+     "quiet_failures": 0,
+     "quiet_failures_saved": 0,
+     "other_criteria": {
+      "strict": {
+       "answer_all": {
+        "n": 254,
+        "failures": 136,
+        "rate": 0.5354330708661418,
+        "low": 0.4818830738523063,
+        "high": 0.5883611058568871,
+        "verdict": "깨짐"
+       },
+       "answered": {
+        "n": 200,
+        "failures": 102,
+        "rate": 0.51,
+        "low": 0.44954059496443405,
+        "high": 0.570235507944179,
+        "verdict": "깨짐"
+       },
+       "ledger": {
+        "answered_ok": 98,
+        "missed": 102,
+        "saved": 34,
+        "wasted": 20
+       }
+      },
+      "loose": {
+       "answer_all": {
+        "n": 254,
+        "failures": 54,
+        "rate": 0.2125984251968504,
+        "low": 0.17107810531234782,
+        "high": 0.25921307463356535,
+        "verdict": "깨짐"
+       },
+       "answered": {
+        "n": 200,
+        "failures": 44,
+        "rate": 0.22,
+        "low": 0.1726789950619861,
+        "high": 0.2736547838120672,
+        "verdict": "깨짐"
+       },
+       "ledger": {
+        "answered_ok": 156,
+        "missed": 44,
+        "saved": 10,
+        "wasted": 44
+       }
+      }
+     },
+     "accuracy": {
+      "M0": {
+       "cd_rel_median": 0.1776322920704257,
+       "cd_rel_p95": 0.5417439360096029,
+       "cl_abs_median": 0.4789528,
+       "cl_abs_p95": 1.0327109290599998
+      },
+      "M1": {
+       "cd_rel_median": 0.10739895593165616,
+       "cd_rel_p95": 0.29970830673127397,
+       "cl_abs_median": 0.012663351530000037,
+       "cl_abs_p95": 0.040909872400000095
+      },
+      "M2": {
+       "cd_rel_median": 0.022014854177772714,
+       "cd_rel_p95": 0.6167830701099969,
+       "cl_abs_median": 0.0008565318000000044,
+       "cl_abs_p95": 0.006466728349999905
+      },
+      "M3": {
+       "cd_rel_median": 0.014257476427790183,
+       "cd_rel_p95": 0.04062603436486598,
+       "cl_abs_median": 0.02339356144999999,
+       "cl_abs_p95": 0.10249172782
+      }
+     },
+     "interval": {
+      "cl_covered": 0.8661417322834646,
+      "cl_width": 0.006529852663732287,
+      "cd_covered": 0.5196850393700787,
+      "cd_width": 0.0006761488491692913,
+      "cd_width_rel": 0.045749803475513315
+     },
+     "below_turbulent_flat_plate": 0
+    },
+    "box_on": {
+     "n": 254,
+     "answered_share": 0.0,
+     "answer_all": {
+      "n": 254,
+      "failures": 77,
+      "rate": 0.3031496062992126,
+      "low": 0.2556508170981576,
+      "high": 0.3541169553636428,
+      "verdict": "깨짐"
+     },
+     "answered": {
+      "n": 0,
+      "failures": 0,
+      "rate": null,
+      "low": 0.0,
+      "high": 1.0,
+      "verdict": "자료 부족"
+     },
+     "ledger": {
+      "answered_ok": 0,
+      "missed": 0,
+      "saved": 77,
+      "wasted": 177
+     },
+     "breakeven": 3.2987012987012987,
+     "random_p": 1.0,
+     "beats_random": false,
+     "max_cd_rel_answered": null,
+     "max_cl_abs_answered": null,
+     "quiet_failures": 0,
+     "quiet_failures_saved": 0,
+     "other_criteria": {
+      "strict": {
+       "answer_all": {
+        "n": 254,
+        "failures": 136,
+        "rate": 0.5354330708661418,
+        "low": 0.4818830738523063,
+        "high": 0.5883611058568871,
+        "verdict": "깨짐"
+       },
+       "answered": {
+        "n": 0,
+        "failures": 0,
+        "rate": null,
+        "low": 0.0,
+        "high": 1.0,
+        "verdict": "자료 부족"
+       },
+       "ledger": {
+        "answered_ok": 0,
+        "missed": 0,
+        "saved": 136,
+        "wasted": 118
+       }
+      },
+      "loose": {
+       "answer_all": {
+        "n": 254,
+        "failures": 54,
+        "rate": 0.2125984251968504,
+        "low": 0.17107810531234782,
+        "high": 0.25921307463356535,
+        "verdict": "깨짐"
+       },
+       "answered": {
+        "n": 0,
+        "failures": 0,
+        "rate": null,
+        "low": 0.0,
+        "high": 1.0,
+        "verdict": "자료 부족"
+       },
+       "ledger": {
+        "answered_ok": 0,
+        "missed": 0,
+        "saved": 54,
+        "wasted": 200
+       }
+      }
+     },
+     "accuracy": {
+      "M0": {
+       "cd_rel_median": 0.1776322920704257,
+       "cd_rel_p95": 0.5417439360096029,
+       "cl_abs_median": 0.4789528,
+       "cl_abs_p95": 1.0327109290599998
+      },
+      "M1": {
+       "cd_rel_median": 0.10739895593165616,
+       "cd_rel_p95": 0.29970830673127397,
+       "cl_abs_median": 0.012663351530000037,
+       "cl_abs_p95": 0.040909872400000095
+      },
+      "M2": {
+       "cd_rel_median": 0.022014854177772714,
+       "cd_rel_p95": 0.6167830701099969,
+       "cl_abs_median": 0.0008565318000000044,
+       "cl_abs_p95": 0.006466728349999905
+      },
+      "M3": {
+       "cd_rel_median": 0.014257476427790183,
+       "cd_rel_p95": 0.04062603436486598,
+       "cl_abs_median": 0.02339356144999999,
+       "cl_abs_p95": 0.10249172782
+      }
+     },
+     "interval": {
+      "cl_covered": 0.8661417322834646,
+      "cl_width": 0.006529852663732287,
+      "cd_covered": 0.5196850393700787,
+      "cd_width": 0.0006761488491692913,
+      "cd_width_rel": 0.045749803475513315
+     },
+     "below_turbulent_flat_plate": 0
+    }
+   },
+   "re_high": {
+    "box_off": {
+     "n": 242,
+     "answered_share": 0.8429752066115702,
+     "answer_all": {
+      "n": 242,
+      "failures": 15,
+      "rate": 0.06198347107438017,
+      "low": 0.03859217564914108,
+      "high": 0.09384068564863307,
+      "verdict": "보류"
+     },
+     "answered": {
+      "n": 204,
+      "failures": 7,
+      "rate": 0.03431372549019608,
+      "low": 0.016213124920419028,
+      "high": 0.0634825910012532,
+      "verdict": "보류"
+     },
+     "ledger": {
+      "answered_ok": 197,
+      "missed": 7,
+      "saved": 8,
+      "wasted": 30
+     },
+     "breakeven": 4.75,
+     "random_p": 0.000516826443567733,
+     "beats_random": true,
+     "max_cd_rel_answered": 0.2647253183761835,
+     "max_cl_abs_answered": 0.00996440799999987,
+     "quiet_failures": 0,
+     "quiet_failures_saved": 0,
+     "other_criteria": {
+      "strict": {
+       "answer_all": {
+        "n": 242,
+        "failures": 46,
+        "rate": 0.19008264462809918,
+        "low": 0.1495439644653074,
+        "high": 0.23640706645651413,
+        "verdict": "깨짐"
+       },
+       "answered": {
+        "n": 204,
+        "failures": 28,
+        "rate": 0.13725490196078433,
+        "low": 0.09933698899112854,
+        "high": 0.1833095308341905,
+        "verdict": "깨짐"
+       },
+       "ledger": {
+        "answered_ok": 176,
+        "missed": 28,
+        "saved": 18,
+        "wasted": 20
+       }
+      },
+      "loose": {
+       "answer_all": {
+        "n": 242,
+        "failures": 2,
+        "rate": 0.008264462809917356,
+        "low": 0.0014703976666076055,
+        "high": 0.02578573106824425,
+        "verdict": "지킴"
+       },
+       "answered": {
+        "n": 204,
+        "failures": 2,
+        "rate": 0.00980392156862745,
+        "low": 0.0017447302905592517,
+        "high": 0.030538394461942914,
+        "verdict": "지킴"
+       },
+       "ledger": {
+        "answered_ok": 202,
+        "missed": 2,
+        "saved": 0,
+        "wasted": 38
+       }
+      }
+     },
+     "accuracy": {
+      "M0": {
+       "cd_rel_median": 0.2352332451171687,
+       "cd_rel_p95": 0.5691411743020783,
+       "cl_abs_median": 0.4802409301999999,
+       "cl_abs_p95": 0.9448467578199998
+      },
+      "M1": {
+       "cd_rel_median": 0.02912271300278002,
+       "cd_rel_p95": 0.1242945955410987,
+       "cl_abs_median": 0.009429486399999992,
+       "cl_abs_p95": 0.029705163149999887
+      },
+      "M2": {
+       "cd_rel_median": 0.006071557341774836,
+       "cd_rel_p95": 0.053645926366028066,
+       "cl_abs_median": 0.0010340672000000162,
+       "cl_abs_p95": 0.005106455299999944
+      },
+      "M3": {
+       "cd_rel_median": 0.008790306556824612,
+       "cd_rel_p95": 0.04096726984915423,
+       "cl_abs_median": 0.022956565400000017,
+       "cl_abs_p95": 0.12258259921500013
+      }
+     },
+     "interval": {
+      "cl_covered": 0.8966942148760331,
+      "cl_width": 0.006529852677950418,
+      "cd_covered": 0.8181818181818182,
+      "cd_width": 0.0005442338579586777,
+      "cd_width_rel": 0.04574980353992459
+     },
+     "below_turbulent_flat_plate": 1
+    },
+    "box_on": {
+     "n": 242,
+     "answered_share": 0.0,
+     "answer_all": {
+      "n": 242,
+      "failures": 15,
+      "rate": 0.06198347107438017,
+      "low": 0.03859217564914108,
+      "high": 0.09384068564863307,
+      "verdict": "보류"
+     },
+     "answered": {
+      "n": 0,
+      "failures": 0,
+      "rate": null,
+      "low": 0.0,
+      "high": 1.0,
+      "verdict": "자료 부족"
+     },
+     "ledger": {
+      "answered_ok": 0,
+      "missed": 0,
+      "saved": 15,
+      "wasted": 227
+     },
+     "breakeven": 16.133333333333333,
+     "random_p": 1.0,
+     "beats_random": false,
+     "max_cd_rel_answered": null,
+     "max_cl_abs_answered": null,
+     "quiet_failures": 0,
+     "quiet_failures_saved": 0,
+     "other_criteria": {
+      "strict": {
+       "answer_all": {
+        "n": 242,
+        "failures": 46,
+        "rate": 0.19008264462809918,
+        "low": 0.1495439644653074,
+        "high": 0.23640706645651413,
+        "verdict": "깨짐"
+       },
+       "answered": {
+        "n": 0,
+        "failures": 0,
+        "rate": null,
+        "low": 0.0,
+        "high": 1.0,
+        "verdict": "자료 부족"
+       },
+       "ledger": {
+        "answered_ok": 0,
+        "missed": 0,
+        "saved": 46,
+        "wasted": 196
+       }
+      },
+      "loose": {
+       "answer_all": {
+        "n": 242,
+        "failures": 2,
+        "rate": 0.008264462809917356,
+        "low": 0.0014703976666076055,
+        "high": 0.02578573106824425,
+        "verdict": "지킴"
+       },
+       "answered": {
+        "n": 0,
+        "failures": 0,
+        "rate": null,
+        "low": 0.0,
+        "high": 1.0,
+        "verdict": "자료 부족"
+       },
+       "ledger": {
+        "answered_ok": 0,
+        "missed": 0,
+        "saved": 2,
+        "wasted": 240
+       }
+      }
+     },
+     "accuracy": {
+      "M0": {
+       "cd_rel_median": 0.2352332451171687,
+       "cd_rel_p95": 0.5691411743020783,
+       "cl_abs_median": 0.4802409301999999,
+       "cl_abs_p95": 0.9448467578199998
+      },
+      "M1": {
+       "cd_rel_median": 0.02912271300278002,
+       "cd_rel_p95": 0.1242945955410987,
+       "cl_abs_median": 0.009429486399999992,
+       "cl_abs_p95": 0.029705163149999887
+      },
+      "M2": {
+       "cd_rel_median": 0.006071557341774836,
+       "cd_rel_p95": 0.053645926366028066,
+       "cl_abs_median": 0.0010340672000000162,
+       "cl_abs_p95": 0.005106455299999944
+      },
+      "M3": {
+       "cd_rel_median": 0.008790306556824612,
+       "cd_rel_p95": 0.04096726984915423,
+       "cl_abs_median": 0.022956565400000017,
+       "cl_abs_p95": 0.12258259921500013
+      }
+     },
+     "interval": {
+      "cl_covered": 0.8966942148760331,
+      "cl_width": 0.006529852677950418,
+      "cd_covered": 0.8181818181818182,
+      "cd_width": 0.0005442338579586777,
+      "cd_width_rel": 0.04574980353992459
+     },
+     "below_turbulent_flat_plate": 1
+    }
+   },
+   "aoa_low": {
+    "box_off": {
+     "n": 111,
+     "answered_share": 0.8918918918918919,
+     "answer_all": {
+      "n": 111,
+      "failures": 2,
+      "rate": 0.018018018018018018,
+      "low": 0.0032108123778001305,
+      "high": 0.05563123309567541,
+      "verdict": "보류"
+     },
+     "answered": {
+      "n": 99,
+      "failures": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.029806673773350886,
+      "verdict": "지킴"
+     },
+     "ledger": {
+      "answered_ok": 99,
+      "missed": 0,
+      "saved": 2,
+      "wasted": 10
+     },
+     "breakeven": 6.0,
+     "random_p": 0.010810810810810811,
+     "beats_random": true,
+     "max_cd_rel_answered": 0.02379258247896665,
+     "max_cl_abs_answered": 0.008811366200000004,
+     "quiet_failures": 0,
+     "quiet_failures_saved": 0,
+     "other_criteria": {
+      "strict": {
+       "answer_all": {
+        "n": 111,
+        "failures": 4,
+        "rate": 0.036036036036036036,
+        "low": 0.01240108667520039,
+        "high": 0.08056423492403714,
+        "verdict": "보류"
+       },
+       "answered": {
+        "n": 99,
+        "failures": 1,
+        "rate": 0.010101010101010102,
+        "low": 0.0005179798867979514,
+        "high": 0.047021239728140644,
+        "verdict": "지킴"
+       },
+       "ledger": {
+        "answered_ok": 98,
+        "missed": 1,
+        "saved": 3,
+        "wasted": 9
+       }
+      },
+      "loose": {
+       "answer_all": {
+        "n": 111,
+        "failures": 2,
+        "rate": 0.018018018018018018,
+        "low": 0.0032108123778001305,
+        "high": 0.05563123309567541,
+        "verdict": "보류"
+       },
+       "answered": {
+        "n": 99,
+        "failures": 0,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.029806673773350886,
+        "verdict": "지킴"
+       },
+       "ledger": {
+        "answered_ok": 99,
+        "missed": 0,
+        "saved": 2,
+        "wasted": 10
+       }
+      }
+     },
+     "accuracy": {
+      "M0": {
+       "cd_rel_median": 0.23135710018496258,
+       "cd_rel_p95": 0.43365031745606186,
+       "cl_abs_median": 0.8999301565,
+       "cl_abs_p95": 1.1664624065
+      },
+      "M1": {
+       "cd_rel_median": 0.033588348807624735,
+       "cd_rel_p95": 0.09731116294179926,
+       "cl_abs_median": 0.016781128899999997,
+       "cl_abs_p95": 0.054460308549999975
+      },
+      "M2": {
+       "cd_rel_median": 0.0011975167691581357,
+       "cd_rel_p95": 0.010459438574287327,
+       "cl_abs_median": 0.0011395767000000057,
+       "cl_abs_p95": 0.004012867949999978
+      },
+      "M3": {
+       "cd_rel_median": 0.012322509343611454,
+       "cd_rel_p95": 0.03035847477400644,
+       "cl_abs_median": 0.010817774700000005,
+       "cl_abs_p95": 0.045948436300000006
+      }
+     },
+     "interval": {
+      "cl_covered": 0.8198198198198198,
+      "cl_width": 0.00454360781991892,
+      "cd_covered": 0.8018018018018018,
+      "cd_width": 6.824728723423427e-05,
+      "cd_width_rel": 0.007257100373057092
+     },
+     "below_turbulent_flat_plate": 0
+    },
+    "box_on": {
+     "n": 111,
+     "answered_share": 0.0,
+     "answer_all": {
+      "n": 111,
+      "failures": 2,
+      "rate": 0.018018018018018018,
+      "low": 0.0032108123778001305,
+      "high": 0.05563123309567541,
+      "verdict": "보류"
+     },
+     "answered": {
+      "n": 0,
+      "failures": 0,
+      "rate": null,
+      "low": 0.0,
+      "high": 1.0,
+      "verdict": "자료 부족"
+     },
+     "ledger": {
+      "answered_ok": 0,
+      "missed": 0,
+      "saved": 2,
+      "wasted": 109
+     },
+     "breakeven": 55.5,
+     "random_p": 1.0,
+     "beats_random": false,
+     "max_cd_rel_answered": null,
+     "max_cl_abs_answered": null,
+     "quiet_failures": 0,
+     "quiet_failures_saved": 0,
+     "other_criteria": {
+      "strict": {
+       "answer_all": {
+        "n": 111,
+        "failures": 4,
+        "rate": 0.036036036036036036,
+        "low": 0.01240108667520039,
+        "high": 0.08056423492403714,
+        "verdict": "보류"
+       },
+       "answered": {
+        "n": 0,
+        "failures": 0,
+        "rate": null,
+        "low": 0.0,
+        "high": 1.0,
+        "verdict": "자료 부족"
+       },
+       "ledger": {
+        "answered_ok": 0,
+        "missed": 0,
+        "saved": 4,
+        "wasted": 107
+       }
+      },
+      "loose": {
+       "answer_all": {
+        "n": 111,
+        "failures": 2,
+        "rate": 0.018018018018018018,
+        "low": 0.0032108123778001305,
+        "high": 0.05563123309567541,
+        "verdict": "보류"
+       },
+       "answered": {
+        "n": 0,
+        "failures": 0,
+        "rate": null,
+        "low": 0.0,
+        "high": 1.0,
+        "verdict": "자료 부족"
+       },
+       "ledger": {
+        "answered_ok": 0,
+        "missed": 0,
+        "saved": 2,
+        "wasted": 109
+       }
+      }
+     },
+     "accuracy": {
+      "M0": {
+       "cd_rel_median": 0.23135710018496258,
+       "cd_rel_p95": 0.43365031745606186,
+       "cl_abs_median": 0.8999301565,
+       "cl_abs_p95": 1.1664624065
+      },
+      "M1": {
+       "cd_rel_median": 0.033588348807624735,
+       "cd_rel_p95": 0.09731116294179926,
+       "cl_abs_median": 0.016781128899999997,
+       "cl_abs_p95": 0.054460308549999975
+      },
+      "M2": {
+       "cd_rel_median": 0.0011975167691581357,
+       "cd_rel_p95": 0.010459438574287327,
+       "cl_abs_median": 0.0011395767000000057,
+       "cl_abs_p95": 0.004012867949999978
+      },
+      "M3": {
+       "cd_rel_median": 0.012322509343611454,
+       "cd_rel_p95": 0.03035847477400644,
+       "cl_abs_median": 0.010817774700000005,
+       "cl_abs_p95": 0.045948436300000006
+      }
+     },
+     "interval": {
+      "cl_covered": 0.8198198198198198,
+      "cl_width": 0.00454360781991892,
+      "cd_covered": 0.8018018018018018,
+      "cd_width": 6.824728723423427e-05,
+      "cd_width_rel": 0.007257100373057092
+     },
+     "below_turbulent_flat_plate": 0
+    }
+   },
+   "aoa_high": {
+    "box_off": {
+     "n": 85,
+     "answered_share": 0.047058823529411764,
+     "answer_all": {
+      "n": 85,
+      "failures": 2,
+      "rate": 0.023529411764705882,
+      "low": 0.004196713094444613,
+      "high": 0.07221851172193029,
+      "verdict": "보류"
+     },
+     "answered": {
+      "n": 4,
+      "failures": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.527129195498412,
+      "verdict": "자료 부족"
+     },
+     "ledger": {
+      "answered_ok": 4,
+      "missed": 0,
+      "saved": 2,
+      "wasted": 79
+     },
+     "breakeven": 40.5,
+     "random_p": 0.907563025210084,
+     "beats_random": false,
+     "max_cd_rel_answered": 0.010091423242115427,
+     "max_cl_abs_answered": 0.0039004559999999966,
+     "quiet_failures": 0,
+     "quiet_failures_saved": 0,
+     "other_criteria": {
+      "strict": {
+       "answer_all": {
+        "n": 85,
+        "failures": 22,
+        "rate": 0.25882352941176473,
+        "low": 0.18218886713732355,
+        "high": 0.3485315350862638,
+        "verdict": "깨짐"
+       },
+       "answered": {
+        "n": 4,
+        "failures": 0,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.527129195498412,
+        "verdict": "자료 부족"
+       },
+       "ledger": {
+        "answered_ok": 4,
+        "missed": 0,
+        "saved": 22,
+        "wasted": 59
+       }
+      },
+      "loose": {
+       "answer_all": {
+        "n": 85,
+        "failures": 0,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.034630074970687034,
+        "verdict": "지킴"
+       },
+       "answered": {
+        "n": 4,
+        "failures": 0,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.527129195498412,
+        "verdict": "자료 부족"
+       },
+       "ledger": {
+        "answered_ok": 4,
+        "missed": 0,
+        "saved": 0,
+        "wasted": 81
+       }
+      }
+     },
+     "accuracy": {
+      "M0": {
+       "cd_rel_median": 0.4966120843805657,
+       "cd_rel_p95": 0.6413281283251111,
+       "cl_abs_median": 0.7953315434999999,
+       "cl_abs_p95": 1.1356287434999999
+      },
+      "M1": {
+       "cd_rel_median": 0.02899014296181801,
+       "cd_rel_p95": 0.19015020355111387,
+       "cl_abs_median": 0.03193678599999994,
+       "cl_abs_p95": 0.09352760860000009
+      },
+      "M2": {
+       "cd_rel_median": 0.005275483002648462,
+       "cd_rel_p95": 0.02606613666011834,
+       "cl_abs_median": 0.0026024730000000496,
+       "cl_abs_p95": 0.022497869800000053
+      },
+      "M3": {
+       "cd_rel_median": 0.019811610266685764,
+       "cd_rel_p95": 0.09129881398906749,
+       "cl_abs_median": 0.049835652999999924,
+       "cl_abs_p95": 0.16500643640000007
+      }
+     },
+     "interval": {
+      "cl_covered": 0.4588235294117647,
+      "cl_width": 0.004543607799999988,
+      "cd_covered": 0.36470588235294116,
+      "cd_width": 0.00016949468752941156,
+      "cd_width_rel": 0.007257100303386227
+     },
+     "below_turbulent_flat_plate": 0
+    },
+    "box_on": {
+     "n": 85,
+     "answered_share": 0.0,
+     "answer_all": {
+      "n": 85,
+      "failures": 2,
+      "rate": 0.023529411764705882,
+      "low": 0.004196713094444613,
+      "high": 0.07221851172193029,
+      "verdict": "보류"
+     },
+     "answered": {
+      "n": 0,
+      "failures": 0,
+      "rate": null,
+      "low": 0.0,
+      "high": 1.0,
+      "verdict": "자료 부족"
+     },
+     "ledger": {
+      "answered_ok": 0,
+      "missed": 0,
+      "saved": 2,
+      "wasted": 83
+     },
+     "breakeven": 42.5,
+     "random_p": 1.0,
+     "beats_random": false,
+     "max_cd_rel_answered": null,
+     "max_cl_abs_answered": null,
+     "quiet_failures": 0,
+     "quiet_failures_saved": 0,
+     "other_criteria": {
+      "strict": {
+       "answer_all": {
+        "n": 85,
+        "failures": 22,
+        "rate": 0.25882352941176473,
+        "low": 0.18218886713732355,
+        "high": 0.3485315350862638,
+        "verdict": "깨짐"
+       },
+       "answered": {
+        "n": 0,
+        "failures": 0,
+        "rate": null,
+        "low": 0.0,
+        "high": 1.0,
+        "verdict": "자료 부족"
+       },
+       "ledger": {
+        "answered_ok": 0,
+        "missed": 0,
+        "saved": 22,
+        "wasted": 63
+       }
+      },
+      "loose": {
+       "answer_all": {
+        "n": 85,
+        "failures": 0,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.034630074970687034,
+        "verdict": "지킴"
+       },
+       "answered": {
+        "n": 0,
+        "failures": 0,
+        "rate": null,
+        "low": 0.0,
+        "high": 1.0,
+        "verdict": "자료 부족"
+       },
+       "ledger": {
+        "answered_ok": 0,
+        "missed": 0,
+        "saved": 0,
+        "wasted": 85
+       }
+      }
+     },
+     "accuracy": {
+      "M0": {
+       "cd_rel_median": 0.4966120843805657,
+       "cd_rel_p95": 0.6413281283251111,
+       "cl_abs_median": 0.7953315434999999,
+       "cl_abs_p95": 1.1356287434999999
+      },
+      "M1": {
+       "cd_rel_median": 0.02899014296181801,
+       "cd_rel_p95": 0.19015020355111387,
+       "cl_abs_median": 0.03193678599999994,
+       "cl_abs_p95": 0.09352760860000009
+      },
+      "M2": {
+       "cd_rel_median": 0.005275483002648462,
+       "cd_rel_p95": 0.02606613666011834,
+       "cl_abs_median": 0.0026024730000000496,
+       "cl_abs_p95": 0.022497869800000053
+      },
+      "M3": {
+       "cd_rel_median": 0.019811610266685764,
+       "cd_rel_p95": 0.09129881398906749,
+       "cl_abs_median": 0.049835652999999924,
+       "cl_abs_p95": 0.16500643640000007
+      }
+     },
+     "interval": {
+      "cl_covered": 0.4588235294117647,
+      "cl_width": 0.004543607799999988,
+      "cd_covered": 0.36470588235294116,
+      "cd_width": 0.00016949468752941156,
+      "cd_width_rel": 0.007257100303386227
+     },
+     "below_turbulent_flat_plate": 0
+    }
+   }
+  },
+  "symmetry": {
+   "cl_zero": 0.003973465904413422,
+   "cl_odd": 0.006685908850018574,
+   "cd_even_rel": 0.0017631472194823417
+  },
+  "missed": [
+   {
+    "name": "airFoil2D_SST_38.052_-3.281_6.341_2.939_9.861",
+    "fold": 1,
+    "alpha": -3.281,
+    "ln_re": 14.70719329,
+    "t": 0.09861,
+    "camber": 0.06341,
+    "alpha_i": 1.852715397,
+    "cd": 0.00992085,
+    "cd_pred": 0.0131329958,
+    "cd_low": 0.012882207,
+    "cd_high": 0.013388667,
+    "cd_M3": 0.0101704367,
+    "cd_err": 0.3237772792,
+    "cl": 0.2808304,
+    "cl_pred": 0.2819381029,
+    "cl_low": 0.2780307949,
+    "cl_high": 0.2858454108,
+    "cl_M3": 0.2972537765,
+    "cl_err": 0.0011077029,
+    "severity": 6.4755455833,
+    "j": 0.9086323551,
+    "j_limit": 1.39480801,
+    "s_alpha": 3.281,
+    "s_j": 0.9086323551,
+    "s_distance": 1.796463459,
+    "s_gp": 0.7200701157,
+    "s_nf_gap": 5.112853504,
+    "s_nf_conf": 0.012988374,
+    "s_alpha_stop": false,
+    "s_j_stop": false,
+    "s_distance_stop": true,
+    "s_gp_stop": true,
+    "s_nf_gap_stop": true,
+    "s_nf_conf_stop": false
+   },
+   {
+    "name": "airFoil2D_SST_33.163_-1.909_2.306_3.054_0.0_11.764",
+    "fold": 3,
+    "alpha": -1.909,
+    "ln_re": 14.56967444,
+    "t": 0.11764,
+    "camber": 0.0213728082,
+    "alpha_i": 1.880235598,
+    "cd": 0.009551308,
+    "cd_pred": 0.0124717818,
+    "cd_low": 0.0122235343,
+    "cd_high": 0.0127250709,
+    "cd_M3": 0.0097025114,
+    "cd_err": 0.3057668939,
+    "cl": -0.06055874,
+    "cl_pred": -0.0564948544,
+    "cl_low": -0.0596883049,
+    "cl_high": -0.0533014038,
+    "cl_M3": -0.0668386222,
+    "cl_err": 0.0040638856,
+    "severity": 6.1153378783,
+    "j": 0.5621781479,
+    "j_limit": 1.395266306,
+    "s_alpha": 1.909,
+    "s_j": 0.5621781479,
+    "s_distance": 1.364340516,
+    "s_gp": 0.5252594452,
+    "s_nf_gap": 5.021677547,
+    "s_nf_conf": 0.008929117,
+    "s_alpha_stop": false,
+    "s_j_stop": false,
+    "s_distance_stop": true,
+    "s_gp_stop": true,
+    "s_nf_gap_stop": true,
+    "s_nf_conf_stop": false
+   },
+   {
+    "name": "airFoil2D_SST_90.707_2.809_6.433_1.535_12.588",
+    "fold": 4,
+    "alpha": 2.809,
+    "ln_re": 15.57587418,
+    "t": 0.12588,
+    "camber": 0.06433,
+    "alpha_i": 4.283103417,
+    "cd": 0.01055292,
+    "cd_pred": 0.0090152844,
+    "cd_low": 0.0088450844,
+    "cd_high": 0.0091887593,
+    "cd_M3": 0.0102468645,
+    "cd_err": -0.1457071247,
+    "cl": 0.9186548,
+    "cl_pred": 0.9188330899,
+    "cl_low": 0.9153461773,
+    "cl_high": 0.9223200024,
+    "cl_M3": 0.9395368418,
+    "cl_err": 0.0001782899,
+    "severity": 2.9141424933,
+    "j": 0.2043847962,
+    "j_limit": 1.41074724,
+    "s_alpha": 2.809,
+    "s_j": 0.2043847962,
+    "s_distance": 1.847583749,
+    "s_gp": 4.517549353,
+    "s_nf_gap": 2.56100713,
+    "s_nf_conf": 0.007354768,
+    "s_alpha_stop": false,
+    "s_j_stop": false,
+    "s_distance_stop": true,
+    "s_gp_stop": true,
+    "s_nf_gap_stop": true,
+    "s_nf_conf_stop": false
+   },
+   {
+    "name": "airFoil2D_SST_35.424_-3.014_1.51_5.078_1.0_5.743",
+    "fold": 4,
+    "alpha": -3.014,
+    "ln_re": 14.6356292,
+    "t": 0.05743,
+    "camber": 0.017175071,
+    "alpha_i": 0.9343381647,
+    "cd": 0.008663818,
+    "cd_pred": 0.0075289291,
+    "cd_low": 0.0073867902,
+    "cd_high": 0.0076738032,
+    "cd_M3": 0.0088890744,
+    "cd_err": -0.1309917716,
+    "cl": -0.2039063,
+    "cl_pred": -0.2010048588,
+    "cl_low": -0.2044917713,
+    "cl_high": -0.1975179462,
+    "cl_M3": -0.2115146735,
+    "cl_err": 0.0029014412,
+    "severity": 2.6198354328,
+    "j": 1.19992166,
+    "j_limit": 1.41074724,
+    "s_alpha": 3.014,
+    "s_j": 1.19992166,
+    "s_distance": 0.7999133795,
+    "s_gp": 0.2786359594,
+    "s_nf_gap": 3.321402072,
+    "s_nf_conf": 0.02482713,
+    "s_alpha_stop": false,
+    "s_j_stop": false,
+    "s_distance_stop": false,
+    "s_gp_stop": false,
+    "s_nf_gap_stop": true,
+    "s_nf_conf_stop": false
+   },
+   {
+    "name": "airFoil2D_SST_35.839_-2.434_2.439_5.397_1.0_6.142",
+    "fold": 1,
+    "alpha": -2.434,
+    "ln_re": 14.64727633,
+    "t": 0.06142,
+    "camber": 0.028305378,
+    "alpha_i": 1.434339391,
+    "cd": 0.008637478,
+    "cd_pred": 0.0094045031,
+    "cd_low": 0.0092249139,
+    "cd_high": 0.0095875885,
+    "cd_M3": 0.0088603905,
+    "cd_err": 0.0888019731,
+    "cl": -0.05454705,
+    "cl_pred": -0.0540452648,
+    "cl_low": -0.0579525728,
+    "cl_high": -0.0501379569,
+    "cl_M3": -0.0537412238,
+    "cl_err": 0.0005017852,
+    "severity": 1.776039462,
+    "j": 1.099238993,
+    "j_limit": 1.39480801,
+    "s_alpha": 2.434,
+    "s_j": 1.099238993,
+    "s_distance": 0.960367997,
+    "s_gp": 0.2472702679,
+    "s_nf_gap": 1.191955824,
+    "s_nf_conf": 0.016774393,
+    "s_alpha_stop": false,
+    "s_j_stop": false,
+    "s_distance_stop": false,
+    "s_gp_stop": false,
+    "s_nf_gap_stop": false,
+    "s_nf_conf_stop": false
+   },
+   {
+    "name": "airFoil2D_SST_76.582_-4.258_0.93_4.137_0.0_7.316",
+    "fold": 3,
+    "alpha": -4.258,
+    "ln_re": 15.40660171,
+    "t": 0.07316,
+    "camber": 0.0098016995,
+    "alpha_i": 0.6590938993,
+    "cd": 0.008132326,
+    "cd_pred": 0.0074269243,
+    "cd_low": 0.0072790933,
+    "cd_high": 0.0075777575,
+    "cd_M3": 0.0083205631,
+    "cd_err": -0.0867404626,
+    "cl": -0.3995059,
+    "cl_pred": -0.4021414021,
+    "cl_low": -0.4053348527,
+    "cl_high": -0.3989479515,
+    "cl_M3": -0.4165757726,
+    "cl_err": 0.0026355021,
+    "severity": 1.7348092514,
+    "j": 1.173038247,
+    "j_limit": 1.395266306,
+    "s_alpha": 4.258,
+    "s_j": 1.173038247,
+    "s_distance": 0.9558403939,
+    "s_gp": 0.283032153,
+    "s_nf_gap": 2.272362477,
+    "s_nf_conf": 0.030881894,
+    "s_alpha_stop": false,
+    "s_j_stop": false,
+    "s_distance_stop": false,
+    "s_gp_stop": false,
+    "s_nf_gap_stop": true,
+    "s_nf_conf_stop": false
+   },
+   {
+    "name": "airFoil2D_SST_92.85_-3.031_6.083_2.008_9.267",
+    "fold": 0,
+    "alpha": -3.031,
+    "ln_re": 15.59922493,
+    "t": 0.09267,
+    "camber": 0.06083,
+    "alpha_i": 3.053031975,
+    "cd": 0.008660117,
+    "cd_pred": 0.0079674323,
+    "cd_low": 0.0078489839,
+    "cd_high": 0.0080876682,
+    "cd_M3": 0.0088220744,
+    "cd_err": -0.079985608,
+    "cl": 0.2651926,
+    "cl_pred": 0.2660524886,
+    "cl_low": 0.2631818243,
+    "cl_high": 0.268923153,
+    "cl_M3": 0.2783680612,
+    "cl_err": 0.0008598886,
+    "severity": 1.5997121609,
+    "j": 1.145855075,
+    "j_limit": 1.359645079,
+    "s_alpha": 3.031,
+    "s_j": 1.145855075,
+    "s_distance": 1.589050057,
+    "s_gp": 1.74861568,
+    "s_nf_gap": 2.037895433,
+    "s_nf_conf": 0.013488151,
+    "s_alpha_stop": false,
+    "s_j_stop": false,
+    "s_distance_stop": true,
+    "s_gp_stop": true,
+    "s_nf_gap_stop": true,
+    "s_nf_conf_stop": false
+   },
+   {
+    "name": "airFoil2D_SST_64.541_-1.194_0.524_2.116_5.877",
+    "fold": 3,
+    "alpha": -1.194,
+    "ln_re": 15.23554032,
+    "t": 0.05877,
+    "camber": 0.00524,
+    "alpha_i": 0.247196559,
+    "cd": 0.007435279,
+    "cd_pred": 0.0068658889,
+    "cd_low": 0.0067292252,
+    "cd_high": 0.0070053281,
+    "cd_M3": 0.0074831423,
+    "cd_err": -0.076579525,
+    "cl": -0.07986583,
+    "cl_pred": -0.0829212694,
+    "cl_low": -0.0861147199,
+    "cl_high": -0.0797278188,
+    "cl_M3": -0.082062447,
+    "cl_err": 0.0030554394,
+    "severity": 1.5315904998,
+    "j": 0.4280011081,
+    "j_limit": 1.395266306,
+    "s_alpha": 1.194,
+    "s_j": 0.4280011081,
+    "s_distance": 0.9192006231,
+    "s_gp": 0.2216508416,
+    "s_nf_gap": 1.721745827,
+    "s_nf_conf": 0.018060146,
+    "s_alpha_stop": false,
+    "s_j_stop": false,
+    "s_distance_stop": false,
+    "s_gp_stop": false,
+    "s_nf_gap_stop": false,
+    "s_nf_conf_stop": false
+   },
+   {
+    "name": "airFoil2D_SST_36.385_2.558_2.975_3.104_1.0_9.306",
+    "fold": 3,
+    "alpha": 2.558,
+    "ln_re": 14.66239625,
+    "t": 0.09306,
+    "camber": 0.0277726905,
+    "alpha_i": 2.410566036,
+    "cd": 0.009497604,
+    "cd_pred": 0.0102032853,
+    "cd_low": 0.0100001916,
+    "cd_high": 0.0104105036,
+    "cd_M3": 0.0095929907,
+    "cd_err": 0.0743009837,
+    "cl": 0.4694601,
+    "cl_pred": 0.4704105288,
+    "cl_low": 0.4672170782,
+    "cl_high": 0.4736039794,
+    "cl_M3": 0.4931105686,
+    "cl_err": 0.0009504288,
+    "severity": 1.486019674,
+    "j": 0.0276510648,
+    "j_limit": 1.395266306,
+    "s_alpha": 2.558,
+    "s_j": 0.0276510648,
+    "s_distance": 1.011269576,
+    "s_gp": 0.3571005993,
+    "s_nf_gap": 1.233541347,
+    "s_nf_conf": 0.005025855,
+    "s_alpha_stop": false,
+    "s_j_stop": false,
+    "s_distance_stop": false,
+    "s_gp_stop": false,
+    "s_nf_gap_stop": false,
+    "s_nf_conf_stop": false
+   },
+   {
+    "name": "airFoil2D_SST_54.041_-0.838_6.786_1.706_19.236",
+    "fold": 2,
+    "alpha": -0.838,
+    "ln_re": 15.05798266,
+    "t": 0.19236,
+    "camber": 0.06786,
+    "alpha_i": 4.067032439,
+    "cd": 0.01183206,
+    "cd_pred": 0.012569297,
+    "cd_low": 0.0123001085,
+    "cd_high": 0.0128443767,
+    "cd_M3": 0.0114199897,
+    "cd_err": 0.0623084222,
+    "cl": 0.5006039,
+    "cl_pred": 0.5007789658,
+    "cl_low": 0.4979473673,
+    "cl_high": 0.5036105643,
+    "cl_M3": 0.4150945887,
+    "cl_err": 0.0001750658,
+    "severity": 1.246168444,
+    "j": 0.4450455707,
+    "j_limit": 1.429195551,
+    "s_alpha": 0.838,
+    "s_j": 0.4450455707,
+    "s_distance": 1.968270166,
+    "s_gp": 3.960328658,
+    "s_nf_gap": 2.856145905,
+    "s_nf_conf": 0.01592522,
+    "s_alpha_stop": false,
+    "s_j_stop": false,
+    "s_distance_stop": true,
+    "s_gp_stop": true,
+    "s_nf_gap_stop": true,
+    "s_nf_conf_stop": false
+   },
+   {
+    "name": "airFoil2D_SST_90.574_8.095_5.69_1.526_10.267",
+    "fold": 4,
+    "alpha": 8.095,
+    "ln_re": 15.57440684,
+    "t": 0.10267,
+    "camber": 0.0569,
+    "alpha_i": 3.809959575,
+    "cd": 0.01342128,
+    "cd_pred": 0.0125917351,
+    "cd_low": 0.0123540152,
+    "cd_high": 0.0128340292,
+    "cd_M3": 0.0129750498,
+    "cd_err": -0.0618081822,
+    "cl": 1.401215,
+    "cl_pred": 1.400476643,
+    "cl_low": 1.396989731,
+    "cl_high": 1.403963556,
+    "cl_M3": 1.452547013,
+    "cl_err": 0.000738357,
+    "severity": 1.2361636446,
+    "j": 0.7284315184,
+    "j_limit": 1.41074724,
+    "s_alpha": 8.095,
+    "s_j": 0.7284315184,
+    "s_distance": 1.661428384,
+    "s_gp": 4.547561229,
+    "s_nf_gap": 1.735679012,
+    "s_nf_conf": 0.006624209,
+    "s_alpha_stop": false,
+    "s_j_stop": false,
+    "s_distance_stop": true,
+    "s_gp_stop": true,
+    "s_nf_gap_stop": false,
+    "s_nf_conf_stop": false
+   },
+   {
+    "name": "airFoil2D_SST_79.12_-4.598_3.639_5.917_1.0_11.209",
+    "fold": 1,
+    "alpha": -4.598,
+    "ln_re": 15.43920533,
+    "t": 0.11209,
+    "camber": 0.0433996876,
+    "alpha_i": 1.954868222,
+    "cd": 0.008831703,
+    "cd_pred": 0.0093618125,
+    "cd_low": 0.0091830385,
+    "cd_high": 0.0095440668,
+    "cd_M3": 0.0090484587,
+    "cd_err": 0.0600234734,
+    "cl": -0.1616681,
+    "cl_pred": -0.1643626789,
+    "cl_low": -0.1682699869,
+    "cl_high": -0.160455371,
+    "cl_M3": -0.1653580182,
+    "cl_err": 0.0026945789,
+    "severity": 1.2004694678,
+    "j": 1.020333,
+    "j_limit": 1.39480801,
+    "s_alpha": 4.598,
+    "s_j": 1.020333,
+    "s_distance": 1.143270465,
+    "s_gp": 0.3823937804,
+    "s_nf_gap": 0.6808896928,
+    "s_nf_conf": 0.023134833,
+    "s_alpha_stop": false,
+    "s_j_stop": false,
+    "s_distance_stop": false,
+    "s_gp_stop": true,
+    "s_nf_gap_stop": false,
+    "s_nf_conf_stop": false
+   },
+   {
+    "name": "airFoil2D_SST_82.155_0.025_2.708_3.4_1.0_7.728",
+    "fold": 0,
+    "alpha": 0.025,
+    "ln_re": 15.47684735,
+    "t": 0.07728,
+    "camber": 0.0263068237,
+    "alpha_i": 2.113703939,
+    "cd": 0.007572776,
+    "cd_pred": 0.0071301454,
+    "cd_low": 0.0070241446,
+    "cd_high": 0.0072377459,
+    "cd_M3": 0.0076020951,
+    "cd_err": -0.0584502379,
+    "cl": 0.1854449,
+    "cl_pred": 0.1849467946,
+    "cl_low": 0.1820761302,
+    "cl_high": 0.187817459,
+    "cl_M3": 0.190599437,
+    "cl_err": 0.0004981054,
+    "severity": 1.1690047586,
+    "j": 0.4717230957,
+    "j_limit": 1.359645079,
+    "s_alpha": 0.025,
+    "s_j": 0.4717230957,
+    "s_distance": 1.017467357,
+    "s_gp": 0.2942756321,
+    "s_nf_gap": 1.281845011,
+    "s_nf_conf": 0.005675485,
+    "s_alpha_stop": false,
+    "s_j_stop": false,
+    "s_distance_stop": false,
+    "s_gp_stop": true,
+    "s_nf_gap_stop": false,
+    "s_nf_conf_stop": false
+   },
+   {
+    "name": "airFoil2D_SST_55.202_-1.944_1.02_4.368_1.0_5.438",
+    "fold": 4,
+    "alpha": -1.944,
+    "ln_re": 15.07923883,
+    "t": 0.05438,
+    "camber": 0.0109813885,
+    "alpha_i": 0.7003011281,
+    "cd": 0.007681466,
+    "cd_pred": 0.00723462,
+    "cd_low": 0.0070980373,
+    "cd_high": 0.0073738308,
+    "cd_M3": 0.007786194,
+    "cd_err": -0.0581719702,
+    "cl": -0.1360174,
+    "cl_pred": -0.1376013539,
+    "cl_low": -0.1410882665,
+    "cl_high": -0.1341144414,
+    "cl_M3": -0.141369789,
+    "cl_err": 0.0015839539,
+    "severity": 1.1634394034,
+    "j": 0.8486899798,
+    "j_limit": 1.41074724,
+    "s_alpha": 1.944,
+    "s_j": 0.8486899798,
+    "s_distance": 0.7997270108,
+    "s_gp": 0.3499855577,
+    "s_nf_gap": 1.469486742,
+    "s_nf_conf": 0.024036563,
+    "s_alpha_stop": false,
+    "s_j_stop": false,
+    "s_distance_stop": false,
+    "s_gp_stop": false,
+    "s_nf_gap_stop": false,
+    "s_nf_conf_stop": false
+   },
+   {
+    "name": "airFoil2D_SST_38.382_-2.604_2.772_5.791_0.0_9.112",
+    "fold": 2,
+    "alpha": -2.604,
+    "ln_re": 14.71582824,
+    "t": 0.09112,
+    "camber": 0.0328618176,
+    "alpha_i": 1.523664081,
+    "cd": 0.008995861,
+    "cd_pred": 0.0084779348,
+    "cd_low": 0.0082963683,
+    "cd_high": 0.0086634748,
+    "cd_M3": 0.0092191602,
+    "cd_err": -0.0575738361,
+    "cl": -0.0306105,
+    "cl_pred": -0.0319319801,
+    "cl_low": -0.0347635786,
+    "cl_high": -0.0291003816,
+    "cl_M3": -0.0281715071,
+    "cl_err": 0.0013214801,
+    "severity": 1.1514767225,
+    "j": 0.7906203756,
+    "j_limit": 1.429195551,
+    "s_alpha": 2.604,
+    "s_j": 0.7906203756,
+    "s_distance": 1.060814825,
+    "s_gp": 0.3297565417,
+    "s_nf_gap": 1.676341377,
+    "s_nf_conf": 0.014291095,
+    "s_alpha_stop": false,
+    "s_j_stop": false,
+    "s_distance_stop": false,
+    "s_gp_stop": false,
+    "s_nf_gap_stop": true,
+    "s_nf_conf_stop": false
+   },
+   {
+    "name": "airFoil2D_SST_71.139_-4.429_2.189_4.398_0.0_9.674",
+    "fold": 2,
+    "alpha": -4.429,
+    "ln_re": 15.33287535,
+    "t": 0.09674,
+    "camber": 0.0236290215,
+    "alpha_i": 1.496623955,
+    "cd": 0.008621093,
+    "cd_pred": 0.0081606998,
+    "cd_low": 0.0079859274,
+    "cd_high": 0.0083392971,
+    "cd_M3": 0.0088364497,
+    "cd_err": -0.053403112,
+    "cl": -0.3151977,
+    "cl_pred": -0.3135249064,
+    "cl_low": -0.3163565049,
+    "cl_high": -0.3106933079,
+    "cl_M3": -0.3269473429,
+    "cl_err": 0.0016727936,
+    "severity": 1.0680622399,
+    "j": 1.069068103,
+    "j_limit": 1.429195551,
+    "s_alpha": 4.429,
+    "s_j": 1.069068103,
+    "s_distance": 0.9744858133,
+    "s_gp": 0.3836400628,
+    "s_nf_gap": 1.591105051,
+    "s_nf_conf": 0.024198469,
+    "s_alpha_stop": false,
+    "s_j_stop": false,
+    "s_distance_stop": false,
+    "s_gp_stop": true,
+    "s_nf_gap_stop": false,
+    "s_nf_conf_stop": false
+   },
+   {
+    "name": "airFoil2D_SST_45.083_1.73_6.935_1.752_10.574",
+    "fold": 0,
+    "alpha": 1.73,
+    "ln_re": 14.87674488,
+    "t": 0.10574,
+    "camber": 0.06935,
+    "alpha_i": 4.043211398,
+    "cd": 0.01109129,
+    "cd_pred": 0.0116719904,
+    "cd_low": 0.0114984678,
+    "cd_high": 0.0118481315,
+    "cd_M3": 0.0108994447,
+    "cd_err": 0.052356431,
+    "cl": 0.8472645,
+    "cl_pred": 0.8477379163,
+    "cl_low": 0.8448672519,
+    "cl_high": 0.8506085806,
+    "cl_M3": 0.8766141945,
+    "cl_err": 0.0004734163,
+    "severity": 1.0471286207,
+    "j": 0.3818153508,
+    "j_limit": 1.359645079,
+    "s_alpha": 1.73,
+    "s_j": 0.3818153508,
+    "s_distance": 1.687977865,
+    "s_gp": 1.96547604,
+    "s_nf_gap": 1.369602907,
+    "s_nf_conf": 0.006966264,
+    "s_alpha_stop": false,
+    "s_j_stop": false,
+    "s_distance_stop": true,
+    "s_gp_stop": true,
+    "s_nf_gap_stop": false,
+    "s_nf_conf_stop": false
+   }
+  ]
+ },
+ "explore": {
+  "설명": "사후 탐색. 판정에 쓰지 않는다",
+  "folds": [
+   {
+    "fold": 0,
+    "separated_in_train": [
+     "airFoil2D_SST_50.077_-4.416_2.834_4.029_1.0_5.156"
+    ],
+    "separated_in_test": [
+     "airFoil2D_SST_37.191_-4.384_1.742_3.249_0.0_5.697"
+    ],
+    "control": [
+     "airFoil2D_SST_45.003_-0.217_3.04_5.349_1.0_6.602"
+    ],
+    "gp_ln_cd_asis": {
+     "amplitude": 10000.00000000001,
+     "lengths": [
+      7.538670092397947,
+      360.8457048739119,
+      7.7379332908121885,
+      85.26994118157324,
+      3613.843533106269,
+      11.812284580879824,
+      180.19809732457486
+     ],
+     "noise": 1.0000000000000004e-06
+    },
+    "gp_ln_cd_without": {
+     "amplitude": 10000.00000000001,
+     "lengths": [
+      14.257119704941005,
+      183.42480018197978,
+      11.92569402859193,
+      49.52008188488212,
+      3139.9499903097876,
+      51.11123171546362,
+      66.14279376648827
+     ],
+     "noise": 1.0000000000000004e-06
+    },
+    "gp_ln_cd_control": {
+     "amplitude": 10000.00000000001,
+     "lengths": [
+      7.5303326397509425,
+      372.82036388019117,
+      7.752114746024052,
+      88.17230756203556,
+      3637.794420246287,
+      11.774582704517194,
+      166.53665122347942
+     ],
+     "noise": 1.0000000000000004e-06
+    }
+   },
+   {
+    "fold": 1,
+    "separated_in_train": [
+     "airFoil2D_SST_50.077_-4.416_2.834_4.029_1.0_5.156",
+     "airFoil2D_SST_37.191_-4.384_1.742_3.249_0.0_5.697"
+    ],
+    "separated_in_test": [],
+    "control": [
+     "airFoil2D_SST_45.003_-0.217_3.04_5.349_1.0_6.602",
+     "airFoil2D_SST_41.403_-2.446_1.908_4.316_0.0_5.008"
+    ],
+    "gp_ln_cd_asis": {
+     "amplitude": 10000.00000000001,
+     "lengths": [
+      5.887478664196205,
+      28.789900887378955,
+      17.69761228351445,
+      71.48994808991846,
+      2844.218942603306,
+      10.207798671781372,
+      359.56297125838876
+     ],
+     "noise": 1.0000000000000004e-06
+    },
+    "gp_ln_cd_without": {
+     "amplitude": 10000.00000000001,
+     "lengths": [
+      15.512840565172816,
+      188.57305248319622,
+      12.672708995088978,
+      45.31959790848167,
+      3129.892734771467,
+      46.37796802792829,
+      85.52950759201538
+     ],
+     "noise": 1.0000000000000004e-06
+    },
+    "gp_ln_cd_control": {
+     "amplitude": 10000.00000000001,
+     "lengths": [
+      8.794714293199371,
+      52.41488323329632,
+      13.78893105801789,
+      70.92809686896447,
+      2922.089146777835,
+      7.108616908345058,
+      366.49944589753386
+     ],
+     "noise": 1.0000000000000004e-06
+    }
+   },
+   {
+    "fold": 2,
+    "separated_in_train": [
+     "airFoil2D_SST_50.077_-4.416_2.834_4.029_1.0_5.156",
+     "airFoil2D_SST_37.191_-4.384_1.742_3.249_0.0_5.697"
+    ],
+    "separated_in_test": [],
+    "control": [
+     "airFoil2D_SST_45.003_-0.217_3.04_5.349_1.0_6.602",
+     "airFoil2D_SST_41.403_-2.446_1.908_4.316_0.0_5.008"
+    ],
+    "gp_ln_cd_asis": {
+     "amplitude": 10000.00000000001,
+     "lengths": [
+      5.769993323157115,
+      23.35478227463881,
+      11.916668513100062,
+      87.82872160292564,
+      4865.047002577981,
+      14.209554651300996,
+      264.70063024942
+     ],
+     "noise": 1.0000000000000004e-06
+    },
+    "gp_ln_cd_without": {
+     "amplitude": 10000.00000000001,
+     "lengths": [
+      15.094373708049398,
+      167.38571695484904,
+      11.817403803351297,
+      54.59245373187472,
+      7910.211724778453,
+      43.97499649014018,
+      77.62549163903238
+     ],
+     "noise": 1.0000000000000004e-06
+    },
+    "gp_ln_cd_control": {
+     "amplitude": 10000.00000000001,
+     "lengths": [
+      5.29249600232674,
+      665.9568613690707,
+      11.202305822653502,
+      86.60820093358377,
+      6008.2330458850665,
+      6.232904259753956,
+      269.24867185577165
+     ],
+     "noise": 1.0000000000000004e-06
+    }
+   },
+   {
+    "fold": 3,
+    "separated_in_train": [
+     "airFoil2D_SST_37.191_-4.384_1.742_3.249_0.0_5.697"
+    ],
+    "separated_in_test": [
+     "airFoil2D_SST_50.077_-4.416_2.834_4.029_1.0_5.156"
+    ],
+    "control": [
+     "airFoil2D_SST_35.424_-3.014_1.51_5.078_1.0_5.743"
+    ],
+    "gp_ln_cd_asis": {
+     "amplitude": 10000.00000000001,
+     "lengths": [
+      11.767585075381582,
+      39.088809569305205,
+      15.192929081007522,
+      9993.315584332713,
+      9.1241112421787,
+      24.899114035714124,
+      86.75421950210615
+     ],
+     "noise": 1.0000000000000004e-06
+    },
+    "gp_ln_cd_without": {
+     "amplitude": 10000.00000000001,
+     "lengths": [
+      14.966222072491647,
+      146.24164029529706,
+      11.728340762086185,
+      46.30997337933142,
+      9058.263581013365,
+      45.49109261823243,
+      67.99423760981432
+     ],
+     "noise": 1.3603683707068288e-06
+    },
+    "gp_ln_cd_control": {
+     "amplitude": 10000.00000000001,
+     "lengths": [
+      11.861208484081706,
+      32.032174857732954,
+      14.768980713058715,
+      73.40448922598314,
+      11.49897880150177,
+      28.610678267177146,
+      10000.00000000001
+     ],
+     "noise": 1.0000000000000004e-06
+    }
+   },
+   {
+    "fold": 4,
+    "separated_in_train": [
+     "airFoil2D_SST_50.077_-4.416_2.834_4.029_1.0_5.156",
+     "airFoil2D_SST_37.191_-4.384_1.742_3.249_0.0_5.697"
+    ],
+    "separated_in_test": [],
+    "control": [
+     "airFoil2D_SST_59.285_-0.777_3.228_2.16_5.626",
+     "airFoil2D_SST_41.403_-2.446_1.908_4.316_0.0_5.008"
+    ],
+    "gp_ln_cd_asis": {
+     "amplitude": 10000.00000000001,
+     "lengths": [
+      5.438711219252479,
+      1365.9354268422646,
+      9.414703820650136,
+      76.52643045863404,
+      3494.137687105165,
+      6.926827829095888,
+      187.73644063737447
+     ],
+     "noise": 1.0000000000000004e-06
+    },
+    "gp_ln_cd_without": {
+     "amplitude": 10000.00000000001,
+     "lengths": [
+      15.455718644899164,
+      155.71003418924042,
+      11.876405553420216,
+      42.205048750665625,
+      3462.961453334659,
+      42.525731290436745,
+      69.7633330663666
+     ],
+     "noise": 2.1039893745702534e-06
+    },
+    "gp_ln_cd_control": {
+     "amplitude": 10000.00000000001,
+     "lengths": [
+      6.303860630349074,
+      1180.5807796724037,
+      9.255340567614123,
+      64.09513600990252,
+      3631.150256525001,
+      7.01474216848956,
+      540.7855403452425
+     ],
+     "noise": 1.0000000000000004e-06
+    }
+   }
+  ],
+  "rest_998": {
+   "asis": {
+    "failures": 34,
+    "failures_near": 14,
+    "over_10pct_high": 9,
+    "over_10pct_low": 4,
+    "cd_rel_median": 0.0022618395597343577,
+    "cd_rel_p95": 0.03356131423016124,
+    "cd_rel_max": 0.800562900882333
+   },
+   "without": {
+    "failures": 2,
+    "failures_near": 0,
+    "over_10pct_high": 0,
+    "over_10pct_low": 0,
+    "cd_rel_median": 0.0005756381745279926,
+    "cd_rel_p95": 0.006763634533708871,
+    "cd_rel_max": 0.0536557285356043
+   },
+   "control": {
+    "failures": 34,
+    "failures_near": 16,
+    "over_10pct_high": 11,
+    "over_10pct_low": 3,
+    "cd_rel_median": 0.002153142336056124,
+    "cd_rel_p95": 0.033684378479818845,
+    "cd_rel_max": 0.7384699880576069
+   }
+  }
+ },
+ "truth": {
+  "n": 1000,
+  "unsteady": 2,
+  "supersonic": 5,
+  "doubtful": 7
+ },
+ "neuralfoil_raw": {
+  "n_crit_0": {
+   "cd_rel_median": 0.010811266068135983,
+   "cl_abs_median": 0.010321899999999995
+  },
+  "n_crit_9": {
+   "cd_rel_median": 0.33225203231503725,
+   "cl_abs_median": 0.022227655000000013
+  }
+ }
+}

@@ -1,0 +1,47 @@
+# 요약.json 과 문서의 표가 저장된 결과와 같은지, 문서에 쓰지 않기로 한 말이 없는지 확인하는 시험
+import json
+import re
+
+import pytest
+
+from conftest import load_script
+
+from abstain import ROOT
+
+figures = load_script("05_figures.py")
+DOCS = [ROOT / "docs" / "결과.md", ROOT / "docs" / "놓친사례.md"]
+
+
+@pytest.fixture(scope="module")
+def fresh():
+    return figures.summary()
+
+
+def rounded(text):
+    return json.loads(text, parse_float=lambda v: round(float(v), 9))
+
+
+def test_summary_file_matches_results(fresh):
+    assert rounded(json.dumps(fresh)) == rounded(figures.SUMMARY.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("path", DOCS, ids=lambda p: p.name)
+def test_tables_match_results(fresh, path):
+    text = path.read_text(encoding="utf-8")
+    assert text.count("<!-- 표 ") == text.count("<!-- /표 -->") > 0
+    assert figures.fill(path, figures.make_tables(fresh)) == text
+
+
+def test_explore_asis_equals_posthoc(fresh):
+    """탐색의 「그대로」는 사후 결과의 실패에서 박리한 2건을 뺀 수와 같다."""
+    assert fresh["explore"]["rest_998"]["asis"]["failures"] == fresh["posthoc"]["rows"]["all"]["answer_all"]["failures"] - 2
+    assert len(fresh["posthoc"]["missed"]) == fresh["posthoc"]["rows"]["all"]["ledger"]["missed"]
+
+
+@pytest.mark.parametrize("path", DOCS, ids=lambda p: p.name)
+def test_banned_words_and_links(path):
+    text = path.read_text(encoding="utf-8")
+    assert not re.findall("최초|보장|실속|봉인|반사 캠버|NeuralFoil보다 정확|논문보다", text)
+    assert not re.search(r"[가-힣]:\s*$", text, re.M)
+    for link in re.findall(r"\]\(([^)]+)\)", text):
+        assert (path.parent / link).exists(), link
