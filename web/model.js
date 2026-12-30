@@ -1,9 +1,11 @@
-// 익형 특징, 저장한 모델의 예측, 멈춤 규칙. src/abstain 의 shape.py, fitted.py, rule.py 와 같은 식이다
+// 익형 특징, 저장한 모델의 예측, 예측 보류 규칙. src/abstain 의 shape.py, fitted.py, rule.py 와 같은 식이다
 "use strict";
 
 var AbstainModel = (function () {
   const STEPS = 2000; // 중점 적분 칸 수. shape.py 와 같다
   const DEG = 180 / Math.PI;
+  const NU = 1.56e-5; // 자료를 만든 해석의 동점성계수(m²/s). 코드 길이가 1 m 이므로 Re = 유속 / NU 다
+  const DRAG_SCALE = 20; // 항력계수는 양력계수의 수십 분의 1이라 화살표를 이만큼 늘려 그린다
 
   // 4자리 캠버선의 높이와 기울기. m, p 는 이름의 첫째, 둘째 숫자다
   function camberLine(m, p, x) {
@@ -64,34 +66,31 @@ var AbstainModel = (function () {
   // 화면에 적는 단위(도, 백만, %)의 100배. 소수 둘째 자리에서 자르려고 쓴다
   const hundredths = (name, v) => Math.round((name === "alpha" ? 100 * v : name === "ln_re" ? Math.exp(v) / 1e4 : 1e4 * v) * 1e6) / 1e6;
 
-  // 학습 범위를 안쪽으로 잘라 적는다. 반올림하면 최대 캠버 6.998%가 7.00%로 보여, 7%에서 멈추는 까닭을 알 수 없다
+  // 학습 범위는 안쪽으로 잘라 적는다. 반올림하면 최대 캠버의 끝 6.998%가 7.00%로 보인다
   function rangeText(name, [low, high]) {
     return `${(Math.ceil(hundredths(name, low)) / 100).toFixed(2)}~${(Math.floor(hundredths(name, high)) / 100).toFixed(2)}`;
   }
 
-  // 벗어난 값은 바깥쪽으로 자른다
-  function describe(name, value, limit) {
-    const v = ((value < limit[0] ? Math.floor : Math.ceil)(hundredths(name, value)) / 100).toFixed(2), span = rangeText(name, limit);
-    if (name === "alpha") return `받음각 ${v}도가 학습 범위 ${span}도 밖이다.`;
-    if (name === "ln_re") return `Re ${v}백만이 학습 범위 ${span}백만 밖이다.`;
-    const word = { t: "두께", camber: "최대 캠버", camber_x: "최대 캠버 위치" }[name];
-    return `${word} ${v}%가 학습 범위 ${span}% 밖이다.`;
+  // 학습 범위를 벗어난 입력의 이름, 값, 범위. 값은 바깥쪽으로 잘라 적는다
+  function outside(limits, f) {
+    return ["alpha", "ln_re", "t", "camber", "camber_x"]
+      .filter((name) => !(name === "camber_x" && f.camber === 0) && (f[name] < limits[name][0] || f[name] > limits[name][1]))
+      .map((name) => ({
+        name, range: rangeText(name, limits[name]),
+        value: ((f[name] < limits[name][0] ? Math.floor : Math.ceil)(hundredths(name, f[name])) / 100).toFixed(2),
+      }));
   }
 
-  // 공개 규칙. 범위 밖, 앞전 하중, 물리 하한 중 하나면 멈춘다
-  function decide(limits, f, cd) {
-    const reasons = [];
-    for (const name of ["alpha", "ln_re", "t", "camber", "camber_x"]) {
-      if (name === "camber_x" && f.camber === 0) continue;
-      if (f[name] < limits[name][0] || f[name] > limits[name][1]) reasons.push(describe(name, f[name], limits[name]));
-    }
-    const j = Math.abs(f.alpha - f.alpha_i) / DEG / f.t;
-    const digits = j.toFixed(2) !== limits.j.toFixed(2) ? 2 : 4; // 문턱을 살짝 넘으면 두 자리로는 같아 보인다
-    if (j > limits.j) reasons.push(`앞전 하중 J(${j.toFixed(digits)})가 문턱(${limits.j.toFixed(digits)})보다 크다. 두께에 비해 받음각이 이상 받음각에서 멀다.`);
+  // 공개 규칙. 학습 범위 밖, 앞전 하중 지수 초과, 물리 하한 미만 중 하나면 예측을 보류한다
+  function decide(limits, f, cd, j = Math.abs(f.alpha - f.alpha_i) / DEG / f.t) {
+    const out = outside(limits, f);
     const floor = 2 * 1.328 / Math.sqrt(Math.exp(f.ln_re));
-    if (!(cd >= floor)) reasons.push(`예측 항력(${cd.toFixed(5)})이 물리 하한(${floor.toFixed(5)}) 이상이 아니다.`);
-    return { j, stop: reasons.length > 0, reason: reasons.join(" ") };
+    const heavy = j > limits.j, low = !(cd >= floor);
+    return { j, floor, out, heavy, low, stop: out.length > 0 || heavy || low };
   }
+
+  // 계수에 비례하는 화살표 길이. unit 은 양력계수 1을 그리는 길이다
+  const arrows = (cl, cd, unit) => ({ lift: cl * unit, drag: cd * DRAG_SCALE * unit });
 
   // 4자리 익형 한 조건의 예측과 판정
   function judge(model, m, p, t, alpha, re) {
@@ -100,7 +99,7 @@ var AbstainModel = (function () {
     return { ...value, ...decide(model.limits, f, value.cd) };
   }
 
-  return { camberLine, outline, features, predict, rangeText, decide, judge };
+  return { NU, DRAG_SCALE, camberLine, outline, features, predict, rangeText, outside, decide, arrows, judge };
 })();
 
 if (typeof module !== "undefined") module.exports = AbstainModel;

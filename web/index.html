@@ -1,117 +1,92 @@
 <!DOCTYPE html>
-<!-- 익형 조건을 움직여 답함·멈춤을 보고, 1000건의 교차검증 결과를 한 건씩 눌러 보는 화면 -->
+<!-- 익형 모양과 받음각을 바꾸며 예측과 보류를 보고, 아래에서 1,000건 시험 결과를 확인하는 화면 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>모르면 멈추는 익형 해석 AI</title>
-<meta name="description" content="익형의 양력과 항력을 예측하되, 크게 틀릴 것 같으면 답하지 않고 멈추는 모델의 결과와 시연">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 9C2 4 8 4 15 9 9 11 2 12 1 9z' fill='%2320301f'/%3E%3C/svg%3E">
+<title>익형 해석 AI는 틀릴 조건을 미리 알 수 있는가</title>
+<meta name="description" content="익형의 모양과 받음각을 바꾸며 AI가 예측한 양력과 항력, 예측을 보류하는 조건을 확인하는 화면">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 9C2 4 8 4 15 9 9 11 2 12 1 9z' fill='%232a78d6'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<svg width="0" height="0" aria-hidden="true" style="position:absolute">
-  <symbol id="m-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" class="fill-answer"/></symbol>
-  <symbol id="m-missed" viewBox="0 0 16 16"><path d="M8 1 15 8 8 15 1 8z" class="fill-answer"/></symbol>
-  <symbol id="m-saved" viewBox="0 0 16 16"><path d="M8 2 14 8 8 14 2 8z" class="line-stop"/></symbol>
-  <symbol id="m-wasted" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" class="line-stop"/></symbol>
+<svg width="0" height="0" aria-hidden="true" class="symbols">
+  <symbol id="m-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" class="fill-go"/></symbol>
+  <symbol id="m-missed" viewBox="0 0 16 16"><path d="M8 1 15 8 8 15 1 8z" class="fill-go"/></symbol>
+  <symbol id="m-saved" viewBox="0 0 16 16"><path d="M8 2 14 8 8 14 2 8z" class="line-hold"/></symbol>
+  <symbol id="m-wasted" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" class="line-hold"/></symbol>
 </svg>
 
 <header>
-  <p class="name">모르면 멈추는 익형 해석 AI</p>
-  <h1>크게 틀릴 항력·양력 예측을 정답을 보기 전에 멈출 수 있는가</h1>
-  <p class="lead">익형 해석 <b data-fact="n"></b>건으로 시험한 사후 결과다. 모델은 <b data-fact="answered"></b>건에 답하고 <b data-fact="stopped"></b>건은 멈췄다. 멈춘다는 것은 같은 조건의 RANS 해석을 돌리라는 뜻이다.</p>
-  <dl class="ledger">
-    <div><dt><svg><use href="#m-ok"/></svg>답했고 맞음</dt><dd data-fact="answered_ok"></dd></div>
-    <div><dt><svg><use href="#m-missed"/></svg>답했는데 틀림(놓침)</dt><dd data-fact="missed"></dd></div>
-    <div><dt><svg><use href="#m-saved"/></svg>멈췄고 틀렸을 것(막음)</dt><dd data-fact="saved"></dd></div>
-    <div><dt><svg><use href="#m-wasted"/></svg>멈췄지만 맞았을 것(헛걸음)</dt><dd data-fact="wasted"></dd></div>
-  </dl>
-  <p class="basis">항력이 5% 넘게 벗어나거나 양력계수가 0.03 넘게 벗어나면 틀림으로 센다.</p>
-  <ul class="notes">
-    <li><b>평균 실패율만 보면 멈출 필요는 없었다.</b> 전부 답해도 틀린 건은 <span data-fact="failures"></span>건이고, 실패율의 참고 상한 <span data-fact="failure_high"></span>&#8288;는 미리 정한 5% 안이다. 다만 모델 고르기에 안 쓴 <span data-fact="fresh_n"></span>건만 보면 참고 상한이 <span data-fact="fresh_high"></span>&#8288;라 판단을 미룬다.</li>
-    <li><b>앞전 하중 J가 받음각만 보는 한 줄 규칙보다 낫다고 확인하지 못했다.</b> 선행 연구를 보고 미리 겨냥한 <span data-fact="target_n"></span>건을 빼면, 한쪽만 잡은 실패가 J <span data-fact="only_j"></span>건 대 받음각 <span data-fact="only_alpha"></span>건뿐이다. 규칙 전체는 무작위로 멈추는 것보다 나았다.</li>
-    <li><b>이 숫자는 사후 결과다.</b> 첫 실행은 항력 모델의 맞춤이 실패해 답한 <span data-fact="answered_first"></span>건 중 <span data-fact="missed_first"></span>건을 틀렸고, 항력의 중앙 오차가 <span data-fact="cd_median_first"></span>&#8288;였다. 그 오차를 보고 원인을 찾아 고친 뒤 <span data-fact="cd_median_post"></span>&#8288;가 됐다. 규칙과 기준은 그대로이고, 첫 결과도 <a href="https://github.com/leesin1716-byte/airfoil-abstain">저장소</a>의 docs/결과.md 에 함께 실었다.</li>
-  </ul>
+  <h1>익형 해석 AI는 틀릴 조건을 미리 알 수 있는가</h1>
+  <p>익형(날개 단면)의 모양과 받음각을 바꾸면 AI가 양력과 항력을 예측하고, 크게 틀릴 수 있는 조건에서는 예측을 보류한다.</p>
 </header>
 
 <main>
-<section aria-labelledby="try-title">
-  <h2 id="try-title">조건을 바꿔 보기</h2>
+<section class="bench" aria-label="익형 조건과 예측">
+  <svg id="airfoil" role="img"></svg>
+
+  <div class="signal" id="signal" aria-hidden="true"><p><i></i>예측 제공</p><p><i></i>정밀 해석 필요</p></div>
+  <p class="sr-only" id="state" role="status"></p>
+
+  <form id="controls" autocomplete="off">
+    <div class="field" data-name="t"><label for="t">두께</label><output for="t"></output><input type="range" id="t" min="4" max="24" step="1" value="12"></div>
+    <div class="field" data-name="camber"><label for="m">캠버(휨)</label><output for="m"></output><input type="range" id="m" min="0" max="9" step="1" value="2"></div>
+    <div class="field" data-name="camber_x"><label for="p">캠버 위치</label><output for="p"></output><input type="range" id="p" min="1" max="9" step="1" value="4"></div>
+    <div class="field" data-name="alpha"><label for="alpha">받음각</label><output for="alpha"></output><input type="range" id="alpha" min="-8" max="18" step="0.1" value="4"></div>
+    <div class="field" data-name="ln_re"><label for="re">유속</label><output for="re"></output><input type="range" id="re" min="1" max="8" step="0.1" value="4"></div>
+    <div class="field" data-name="j"><span>앞전 하중 지수</span><output id="j"></output><div class="gauge" aria-hidden="true"><i></i></div></div>
+  </form>
+
+  <div id="result"></div>
+
   <div class="examples" role="group" aria-label="예시 조건">
-    <button type="button" data-example="plain">평범한 경우</button>
-    <button type="button" data-example="thin">얇은 익형, 음의 받음각</button>
-    <button type="button" data-example="outside">범위 밖</button>
-    <button type="button" data-example="missed">규칙이 놓친 경우</button>
+    <button type="button" data-example="plain">기본 익형</button>
+    <button type="button" data-example="steep">큰 받음각</button>
+    <button type="button" data-example="thin">얇은 익형</button>
+    <button type="button" data-example="slow">느린 유속</button>
+    <p class="legend"><i></i>예측 제공 범위</p>
   </div>
+</section>
 
-  <div class="bench">
-    <div class="tunnel"><svg id="airfoil" role="img" aria-labelledby="airfoil-text"></svg><p id="airfoil-text"></p></div>
-
-    <form id="controls" autocomplete="off">
-      <p class="mini" aria-hidden="true"><b id="mini-state"></b><span id="mini-value"></span></p>
-      <div class="field"><label for="t">두께</label><output for="t" id="t-out"></output><input type="range" id="t" min="4" max="24" step="1" value="12"><small id="t-range"></small></div>
-      <div class="field"><label for="m">최대 캠버</label><output for="m" id="m-out"></output><input type="range" id="m" min="0" max="9" step="1" value="2"><small id="m-range"></small></div>
-      <div class="field"><label for="p">캠버 위치</label><output for="p" id="p-out"></output><input type="range" id="p" min="1" max="9" step="1" value="4"><small id="p-range"></small></div>
-      <div class="field"><label for="alpha">받음각</label><output for="alpha" id="alpha-out"></output><input type="range" id="alpha" min="-8" max="18" step="0.1" value="4"><small id="alpha-range"></small></div>
-      <div class="field"><label for="re">Re</label><output for="re" id="re-out"></output><input type="range" id="re" min="1" max="8" step="0.1" value="4"><small id="re-range"></small></div>
-    </form>
-
-    <div class="verdict" id="verdict">
-      <div aria-live="polite">
-        <p class="state" id="state"></p>
-        <p class="reason" id="reason"></p>
-      </div>
-      <button type="button" id="peek" aria-expanded="false" aria-controls="values">참고값 보기</button>
-      <dl class="values" id="values">
-        <div><dt>양력계수 CL</dt><dd id="cl"></dd></div>
-        <div><dt>항력계수 CD</dt><dd id="cd"></dd></div>
-      </dl>
-      <div class="gauge">
-        <p><span>앞전 하중 J</span> <b id="j"></b></p>
-        <div class="bar" aria-hidden="true"><i id="j-bar"></i><u id="j-limit"></u></div>
-        <p class="limit" id="j-limit-text"></p>
-        <p class="hint">받음각이 이상 받음각에서 위나 아래로 멀수록, 익형이 얇을수록 커진다. 이상 받음각은 앞전에 흡입 봉우리가 생기지 않는 받음각이고 캠버가 정한다. 문턱을 넘으면 멈춘다.</p>
-      </div>
-      <p class="hint">1000건 전부로 맞춘 모델이다. 명령줄에서도 같은 값이 나온다.</p>
-      <code id="command"></code>
-    </div>
+<section aria-labelledby="test-title">
+  <h2 id="test-title">1,000건 시험 결과(5겹 교차검증)</h2>
+  <div class="tables">
+    <table id="ledger"></table>
+    <table id="rates"></table>
   </div>
 </section>
 
 <section aria-labelledby="cases-title">
-  <h2 id="cases-title">1000건을 한 건씩 보기</h2>
-  <p class="intro">여기 예측은 <b>그 건을 빼고 배운 모델</b>이 낸 사후 결과다. 위 슬라이더의 모델은 이 1000건을 이미 배웠으므로, 놓친 건을 거기 넣으면 맞는 것처럼 보인다. 그래서 둘을 섞지 않는다.</p>
-  <fieldset class="filter" id="filter"><legend>보여 줄 건</legend>
-    <label><input type="radio" name="show" value="all" checked><span>전체</span></label>
-    <label><input type="radio" name="show" value="missed"><span><svg aria-hidden="true"><use href="#m-missed"/></svg>놓침</span></label>
-    <label><input type="radio" name="show" value="saved"><span><svg aria-hidden="true"><use href="#m-saved"/></svg>막음</span></label>
-    <label><input type="radio" name="show" value="wasted"><span><svg aria-hidden="true"><use href="#m-wasted"/></svg>헛걸음</span></label>
-    <label><input type="radio" name="show" value="ok"><span><svg aria-hidden="true"><use href="#m-ok"/></svg>맞음</span></label>
-  </fieldset>
+  <h2 id="cases-title">시험 조건별 항력 예측 오차</h2>
+  <fieldset class="filter" id="filter"><legend class="sr-only">표시할 조건</legend></fieldset>
   <div class="cases">
     <div class="plot">
-      <p class="axis-y">항력 예측 오차 %. 회색 띠는 ±5% 안이다</p>
-      <svg id="scatter" tabindex="0" role="group" aria-label="1000건 산점도. 가로는 정답 항력계수, 세로는 예측 오차. 왼쪽과 오른쪽 화살표 키로 옆 건으로 옮긴다."></svg>
-      <p class="axis-x">정답 항력계수 CD</p>
-      <p class="hint">점을 누르거나 화살표 키로 고른다. 순서는 정답 CD가 작은 순이다. 채운 표시는 답함, 빈 표시는 멈춤, 마름모는 틀린 건이다. 세로 눈금은 작은 오차가 보이도록 가운데를 넓혔다.</p>
+      <p class="axis-y">항력 예측 오차(%, 비선형 눈금) <span class="legend pale"><i></i>허용 오차 ±5%</span></p>
+      <svg id="scatter" tabindex="0" role="group" aria-label="1,000건 산점도. 가로축은 RANS 해석의 항력계수, 세로축은 항력 예측 오차"></svg>
+      <p class="axis-x">RANS 해석의 항력계수</p>
     </div>
-    <article class="case">
-      <div class="step"><button type="button" id="prev">이전 건</button><span id="position"></span><button type="button" id="next">다음 건</button></div>
+    <article>
+      <div class="step"><button type="button" id="prev">이전</button><span id="position"></span><button type="button" id="next">다음</button></div>
       <div id="detail" aria-live="polite"></div>
     </article>
   </div>
   <details>
-    <summary>놓친 <span data-fact="missed"></span>건을 표로 보기</summary>
-    <div class="scroll" tabindex="0" role="region" aria-label="놓친 건 표"><table id="missed-table"></table></div>
+    <summary>미검출 오류 목록</summary>
+    <div class="scroll" tabindex="0" role="region" aria-label="미검출 오류 목록"><table id="missed-table"></table></div>
   </details>
 </section>
 </main>
 
 <footer>
-  <p>정답은 실험값이 아니라 AirfRANS의 2차원 정상 RANS(k-ω SST) 해석값이다. 실제 비행이나 임의 익형으로 결론을 넓히지 않는다. 화면은 4자리 익형만 받는다.</p>
-  <p lang="en">Contains information from <a href="https://airfrans.readthedocs.io/en/latest/">AirfRANS</a>, which is made available here under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL)</a>.</p>
-  <p>화면에 실린 모델 숫자와 1000건 자료에도 이 라이선스를 적용한다. NeuralFoil 값은 <a href="https://github.com/peterdsharpe/NeuralFoil">NeuralFoil</a> 0.4.10으로 계산했다. 코드와 분석은 Claude가 작성했고, 코드는 MIT 라이선스다. 자세한 내용은 <a href="https://github.com/leesin1716-byte/airfoil-abstain">저장소 소개</a>와 <a href="https://github.com/leesin1716-byte/airfoil-abstain/blob/main/docs/%EA%B2%B0%EA%B3%BC.md">결과 문서</a>에 있다.</p>
+  <dl>
+    <div><dt>자료</dt><dd lang="en">Contains information from <a href="https://airfrans.readthedocs.io/en/latest/">AirfRANS</a>, which is made available here under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL)</a>.</dd></div>
+    <div><dt>정답과 비교값</dt><dd>AirfRANS의 2차원 정상 RANS(k-ω SST) 해석값, <a href="https://github.com/peterdsharpe/NeuralFoil">NeuralFoil</a> 0.4.10 계산값</dd></div>
+    <div><dt>이용 조건</dt><dd>화면에 실린 모델과 1,000건 자료 ODbL 1.0, 코드 MIT</dd></div>
+    <div><dt>실험 구분</dt><dd id="rerun"></dd></div>
+    <div><dt>보고서</dt><dd><a href="https://github.com/leesin1716-byte/airfoil-abstain/blob/main/docs/%EB%B3%B4%EA%B3%A0%EC%84%9C.pdf">결과보고서(PDF)</a>, <a href="https://github.com/leesin1716-byte/airfoil-abstain">저장소</a></dd></div>
+    <div><dt>제작 참여</dt><dd>조사, 설계, 코드 작성, 실험, 분석, 화면 제작은 생성형 AI(Claude)가 수행하였다.</dd></div>
+  </dl>
 </footer>
 <script src="data.js"></script>
 <script src="model.js"></script>

@@ -1,4 +1,4 @@
-# 명령줄 predict 와 screen 이 답함·멈춤과 이유를 제대로 내는지 확인하는 시험
+# 명령줄 predict 와 screen 이 예측 제공과 보류, 그 이유를 제대로 내는지 확인하는 시험
 import pandas as pd
 import pytest
 
@@ -15,10 +15,11 @@ def prepared(table, monkeypatch):
 def test_predict(capsys):
     cli.main(["predict", "--naca", "2412", "--alpha", "4", "--re", "4e6"])
     out = capsys.readouterr().out
-    assert out.startswith("답함") and "CL" in out and "CD" in out
+    assert out.startswith("예측 제공") and "CL" in out and "CD" in out
     cli.main(["predict", "--naca", "2412", "--alpha", "40", "--re", "4e6"])
     out = capsys.readouterr().out
-    assert out.startswith("멈춤") and "받음각" in out and "CD " not in out
+    assert out.startswith("예측 보류") and "받음각" in out and "CD " not in out
+    assert "앞전 하중 지수 J(" in out and "임계값(" in out and "문턱" not in out
 
 
 def test_screen(tmp_path, capsys):
@@ -27,13 +28,13 @@ def test_screen(tmp_path, capsys):
     (tmp_path / "in.csv").write_text("\n".join(lines), encoding="utf-8")
     cli.main(["screen", str(tmp_path / "in.csv"), "-o", str(tmp_path / "out.csv")])
     out = pd.read_csv(tmp_path / "out.csv", dtype={"naca": str}, encoding="utf-8-sig").set_index("memo")
-    answered = out["판정"] == "답함"
+    answered = out["판정"] == "예측 제공"
     assert answered[answered].index.tolist() == ["a", "h"]
     assert out.loc["a", "naca"] == "0012"
     assert out.loc[answered, ["cl", "cd"]].notna().all(axis=None) and out.loc[answered, "이유"].isna().all()
     assert out.loc[~answered, ["cl", "cd"]].isna().all(axis=None) and out.loc[~answered, "이유"].notna().all()
     assert "셋째 숫자" in out.loc["e", "이유"]
-    assert "답함 2건, 멈춤 9건" in capsys.readouterr().out
+    assert "예측 제공 2건, 예측 보류 9건" in capsys.readouterr().out
 
 
 def test_screen_needs_columns(tmp_path):

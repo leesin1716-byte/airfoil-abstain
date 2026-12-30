@@ -1,8 +1,8 @@
 # 1000건 전부로 주 모델을 맞춰 data/model.json 에, 화면이 읽는 모델과 교차검증 사례를 web/data.js 에 쓰는 스크립트
 """python -X utf8 scripts/06_export_web.py
 
-모델 맞춤에 2분쯤 걸린다. 슬라이더와 명령줄은 1000건으로 맞춘 모델을 쓰고,
-화면 아래의 1000건은 그 건을 빼고 맞춘 교차검증 예측(사후 결과)을 그대로 옮긴다. 둘을 섞지 않는다.
+위쪽 손잡이와 명령줄은 1000건을 모두 학습한 모델을 쓰고, 아래쪽 1000건은 재실험의 교차검증 예측을 그대로 옮긴다.
+모델 학습에 2분쯤 걸리므로, 저장한 모델이 지금의 계수표와 고정 설정에서 나온 것이면 다시 학습하지 않는다.
 """
 import hashlib
 import json
@@ -20,7 +20,7 @@ POSTHOC = FIRST / "posthoc_두_시작점"
 NOTICE = ("Contains information from AirfRANS, which is made available here under the Open Database License (ODbL). "
           "https://opendatacommons.org/licenses/odbl/1-0/")
 COLUMNS = ["name", "alpha", "re", "t", "camber", "camber_x", "cl", "cd", "cl_pred", "cd_pred", "nf_cl", "nf_cd",
-           "j", "j_limit", "stop", "fail", "reason"]
+           "j", "j_limit", "stop", "fail", "fold"]
 
 
 def digest(path):
@@ -28,10 +28,12 @@ def digest(path):
 
 
 def fit_model():
+    source = {"frozen": digest(FROZEN_PATH), "coefficients": digest(splits.TABLE_PATH)}
+    if fitted.PATH.exists() and (saved := json.loads(fitted.PATH.read_text(encoding="utf-8")))["sha256"] == source:
+        return saved
     table = splits.load_table()
     model, limits = models.Model(FROZEN["main_model"], FROZEN["m2_init"]).fit(table), rule.fit_limits(table)
-    data = {"notice": NOTICE, "sha256": {"frozen": digest(FROZEN_PATH), "coefficients": digest(splits.TABLE_PATH)},
-            **fitted.export(model, limits)}
+    data = {"notice": NOTICE, "sha256": source, **fitted.export(model, limits)}
     x = shape.feature_table(table["name"])
     gap = np.abs(fitted.Fitted(data).predict(x) / model.predict(x)[["cl", "cd"]] - 1).to_numpy().max()
     if gap > 1e-6:
@@ -40,31 +42,24 @@ def fit_model():
 
 
 def cases():
-    """사후 결과의 주 시험 1000건. 열 이름과 줄 목록으로 줄여 쓴다. 이유 문장만 지금의 rule.py 로 다시 만든다."""
+    """재실험의 교차검증 1000건. 열 이름과 줄 목록으로 줄여 쓰고, 묶음마다 다른 학습 범위를 함께 싣는다."""
     df = pd.read_csv(POSTHOC / "predictions.csv")
     df = df[df["layer"] == "main"].reset_index(drop=True)
-    table = splits.load_table()
+    table, limits = splits.load_table(), []
     for _, part in df.groupby("fold"):
-        got = rule.decide(part, part["cd_pred"], rule.fit_limits(table[~table["name"].isin(part["name"])]))
-        assert (got["stop"] == part["stop"]).all()
-        df.loc[part.index, "reason"] = got["reason"]
+        limits.append(rule.fit_limits(table[~table["name"].isin(part["name"])]))
+        assert (rule.decide(part, part["cd_pred"], limits[-1])["stop"] == part["stop"]).all()
     df = df.assign(name=df["name"].str.removeprefix("airFoil2D_SST_"), re=np.exp(df["ln_re"]), fail=judge.failed(df))
     for c in df[COLUMNS].select_dtypes("float"):
         df[c] = [float(f"{v:.7g}") for v in df[c]]
-    return {"columns": COLUMNS, "rows": df[COLUMNS].values.tolist()}
+    return {"columns": COLUMNS, "limits": limits, "rows": df[COLUMNS].values.tolist()}
 
 
 def facts():
-    """화면 위쪽 글에 넣는 숫자. 모두 결과 파일에서 읽는다."""
-    first, post = (json.loads((p / "report.json").read_text(encoding="utf-8")) for p in (FIRST, POSTHOC))
-    row, fresh, first_book = post["main"]["rows"]["all"], post["main"]["rows"]["outside_dev"], first["main"]["rows"]["all"]["ledger"]
-    pair = post["main"]["j_against_alpha"]["without_target"]
-    median = {k: r["main"]["rows"]["all"]["accuracy"][FROZEN["main_model"]]["cd_rel_median"] for k, r in (("first", first), ("post", post))}
-    return {"n": row["n"], **row["ledger"], "failures": row["answer_all"]["failures"], "failure_high": row["answer_all"]["high"],
-            "fresh_n": fresh["n"], "fresh_high": fresh["answer_all"]["high"], "target_n": row["n"] - post["main"]["rows"]["without_target"]["n"],
-            "only_j": pair["only_j"], "only_alpha": pair["only_alpha"],
-            "missed_first": first_book["missed"], "answered_first": first_book["missed"] + first_book["answered_ok"],
-            "cd_median_first": median["first"], "cd_median_post": median["post"], "verdicts": post["verdicts"]}
+    """화면의 두 표에 넣는 숫자. 모두 결과 파일에서 읽는다."""
+    first, post = (json.loads((p / "report.json").read_text(encoding="utf-8"))["main"]["rows"] for p in (FIRST, POSTHOC))
+    return {"ledger": post["all"]["ledger"], "answer_all": post["all"]["answer_all"], "answered": post["all"]["answered"],
+            "fresh": post["outside_dev"]["answer_all"], "first": first["all"]["answered"]}
 
 
 if __name__ == "__main__":

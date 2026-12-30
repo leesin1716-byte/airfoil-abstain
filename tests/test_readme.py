@@ -118,7 +118,7 @@ def test_every_number_has_a_source():
 
 def test_example_outputs(capsys):
     examples = re.findall(r"^\$ python -m abstain (.+)\n(.+)$", README, re.M)
-    assert [out[:2] for _, out in examples] == ["답함", "멈춤"]
+    assert [out[:5] for _, out in examples] == ["예측 제공", "예측 보류"]
     for args, out in examples:
         cli.main(args.split())
         assert capsys.readouterr().out.strip() == out

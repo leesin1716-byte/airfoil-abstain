@@ -1,6 +1,7 @@
 # 화면의 JS 계산이 Python 과 같은지, 화면 자료가 결과 파일과 같은지, 저장한 모델이 계수표와 맞는지 확인하는 시험
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 
@@ -38,20 +39,43 @@ def conditions():
     return pd.DataFrame({"m": m, "p": p, "t": t, "alpha": alpha, "re": re * 1e6})
 
 
+SENTENCE = {
+    "alpha": "받음각 {value}도가 학습 범위 {range}도 밖이다.", "ln_re": "Re {value}백만이 학습 범위 {range}백만 밖이다.",
+    "t": "두께 {value}%가 학습 범위 {range}% 밖이다.", "camber": "최대 캠버 {value}%가 학습 범위 {range}% 밖이다.",
+    "camber_x": "최대 캠버 위치 {value}%가 학습 범위 {range}% 밖이다.",
+}
+
+
+def sentence(got, cd, limit):
+    """화면이 표로 보여 주는 보류 사유(이름, 값, 범위)를 rule.py 의 문장으로 되돌린다."""
+    text = [SENTENCE[o["name"]].format(**o) for o in got["out"]]
+    if got["heavy"]:
+        digits = 4 if f"{got['j']:.2f}" == f"{limit:.2f}" else 2
+        text.append(f"앞전 하중 J({got['j']:.{digits}f})가 문턱({limit:.{digits}f})보다 크다. 두께에 비해 받음각이 이상 받음각에서 멀다.")
+    if got["low"]:
+        text.append(f"예측 항력({cd:.5f})이 물리 하한({got['floor']:.5f}) 이상이 아니다.")
+    return " ".join(text)
+
+
 def test_js_matches_python():
     c = conditions()
     code = ('const A=require("./model.js"),D=require("./data.js");const c=JSON.parse(require("fs").readFileSync(0,"utf8"));'
-            'console.log(JSON.stringify(c.map(r=>A.judge(D.model,...r))))')
-    js = pd.DataFrame(node(code, json.dumps(c.values.tolist())))
+            'console.log(JSON.stringify(c.map(r=>{const g=A.judge(D.model,...r);return {...g,...A.arrows(g.cl,g.cd,100)}})))')
+    raw = node(code, json.dumps(c.values.tolist()))
+    js = pd.DataFrame(raw)
     names = [f"{m}{p if m else 0}{t:02d}" for m, p, t in zip(c["m"], c["p"], c["t"])]
     py = cli.judge_rows(pd.DataFrame({"naca": names, "alpha": c["alpha"], "re": c["re"]}))
     x = pd.DataFrame([shape.features((m, p if m else 0, t), a, r) for m, p, t, a, r in c.itertuples(index=False)])
-    pred = cli.prepare()[0].predict(x)
+    model, limits = cli.prepare()
+    pred = model.predict(x)
     for col in ("cl", "cd"):
         assert np.abs(js[col] / pred[col] - 1).max() < 1e-6
     np.testing.assert_allclose(js["j"], py["J"], rtol=1e-9, atol=1e-12)
-    assert (js["stop"] == (py["판정"] == "멈춤")).all() and 50 < js["stop"].sum() < 150
-    assert js["reason"].tolist() == py["이유"].tolist()
+    assert (js["stop"] == (py["판정"] == "예측 보류")).all() and 50 < js["stop"].sum() < 150
+    want = rule.decide(x, pred["cd"], limits)["reason"]
+    assert [sentence(g, g["cd"], limits["j"]) for g in raw] == want.tolist()
+    np.testing.assert_allclose(js["lift"], 100 * js["cl"])  # 화살표 길이는 계수에 비례하고, 항력만 이름표에 적은 20배로 늘린다
+    np.testing.assert_allclose(js["drag"], 20 * 100 * js["cd"])
 
 
 def test_fitted_matches_sklearn(table):
@@ -87,15 +111,36 @@ def test_page_cases_match_results(page):
     for c in ("alpha", "t", "cl", "cd", "cl_pred", "cd_pred", "nf_cl", "nf_cd", "j", "j_limit"):
         np.testing.assert_allclose(got[c], df[c], rtol=1e-6)
     assert (got["fail"] == judge.failed(df)).all() and (got["stop"] == df["stop"]).all()
-    assert (got["reason"] != "").tolist() == df["stop"].tolist()
-    book = judge.ledger(df["stop"], judge.failed(df))
-    assert {k: page["facts"][k] for k in book} == book and page["facts"]["n"] == 1000
+    facts = page["facts"]
+    assert facts["ledger"] == judge.ledger(df["stop"], judge.failed(df))
+    first, post = (json.loads((ROOT / "results" / p / "report.json").read_text(encoding="utf-8"))["main"]["rows"] for p in ("", "posthoc_두_시작점"))
+    assert [facts[k] for k in ("answer_all", "answered", "fresh", "first")] == [
+        post["all"]["answer_all"], post["all"]["answered"], post["outside_dev"]["answer_all"], first["all"]["answered"]]
+
+
+def test_page_reasons_match_rule(page):
+    """1,000건의 판정과 보류 사유를 화면의 계산으로 다시 만들면 rule.py 가 묶음마다 낸 것과 같다."""
+    code = ('const A=require("./model.js"),{columns,limits,rows}=require("./data.js").cases;console.log(JSON.stringify(rows.map(r=>{'
+            'const c=Object.fromEntries(columns.map((n,i)=>[n,r[i]]));'
+            'return A.decide({...limits[c.fold],j:c.j_limit},{...c,ln_re:Math.log(c.re)},c.cd_pred,c.j)})))')
+    js, table = node(code), splits.load_table()
+    df = pd.read_csv(ROOT / "results" / "posthoc_두_시작점" / "predictions.csv").query("layer == 'main'").reset_index(drop=True)
+    for fold, part in df.groupby("fold"):
+        limits = rule.fit_limits(table[~table["name"].isin(part["name"])])
+        assert page["cases"]["limits"][fold] == limits
+        want = rule.decide(part, part["cd_pred"], limits)
+        assert [js[i]["stop"] for i in part.index] == want["stop"].tolist() == part["stop"].tolist()
+        assert [sentence(js[i], df.loc[i, "cd_pred"], limits["j"]) for i in part.index] == want["reason"].tolist()
 
 
 def test_page_text():
     text = "".join((WEB / f).read_text(encoding="utf-8") for f in ("index.html", "app.js", "style.css"))
+    first = re.search(r"<body>(.*?)1,000건 시험 결과", (WEB / "index.html").read_text(encoding="utf-8"), re.S)[1]
+    assert re.sub(r"<[^>]+>", " ", first).count("다.") == 1  # 첫 화면의 문장은 제목 아래 하나뿐이다
+    sizes = [float(v) * (1 if unit == "px" else 16) for v, unit in re.findall(r"font(?:-size)?: ([\d.]+)(px|rem)", text)]
+    assert len(sizes) > 10 and min(sizes) >= 14
     for word in ("최초", "보장", "실속 감지", "봉인", "보다 정확", "반사 캠버"):
         assert word not in text
-    assert "사후" in text and "ODbL" in text
+    assert "재실험 결과" in text and "ODbL" in text
     for tag in ('<script src="http', '<link rel="stylesheet" href="http', "@import"):
         assert tag not in text

@@ -1,107 +1,134 @@
-// 슬라이더 판정과 1000건 산점도를 그리고 누름, 키보드 조작을 잇는 화면 코드
+// 손잡이로 바꾼 익형의 예측과 신호, 1,000건 시험 결과를 그리는 화면 코드
 "use strict";
 
 const $ = (id) => document.getElementById(id);
 const { model, cases, facts } = DATA;
 const { limits } = model;
+const { NU, DRAG_SCALE } = AbstainModel;
 const signed = (v, digits) => (v > 0 ? "+" : v < 0 ? "-" : "") + Math.abs(v).toFixed(digits);
-const use = (kind) => `<svg aria-hidden="true"><use href="#m-${kind}"/></svg>`;
+const percent = (v) => `${(100 * v).toFixed(1)}%`;
+const count = (n) => n.toLocaleString("en-US");
+const mark = (kind) => `<svg aria-hidden="true"><use href="#m-${kind}"/></svg>`;
+const table = (head, body) => `<thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>` +
+  body.map(([name, ...cells]) => `<tr><th scope="row">${name}</th>${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("") + "</tbody>";
 
-/* 위쪽 글의 숫자 */
-const text = {
-  ...facts,
-  answered: facts.answered_ok + facts.missed,
-  stopped: facts.saved + facts.wasted,
-  failure_high: (100 * facts.failure_high).toFixed(1) + "%",
-  fresh_high: (100 * facts.fresh_high).toFixed(1) + "%",
-  cd_median_first: (100 * facts.cd_median_first).toFixed(1) + "%",
-  cd_median_post: (100 * facts.cd_median_post).toFixed(2) + "%",
-};
-document.querySelectorAll("[data-fact]").forEach((el) => { el.textContent = text[el.dataset.fact]; });
+/* 조건의 이름, 단위, 예측 제공 범위. 레이놀즈수는 코드 길이 1 m 의 유속으로 바꿔 적는다 */
+const NAME = { t: ["두께", "%"], camber: ["캠버", "%"], camber_x: ["캠버 위치", "%"], alpha: ["받음각", "도"], ln_re: ["유속", " m/s"] };
+const speed = (re) => (re * NU).toFixed(1);
+const range = (name, limits) => name === "ln_re"
+  ? [Math.ceil(10 * NU * Math.exp(limits[name][0])), Math.floor(10 * NU * Math.exp(limits[name][1]))].map((v) => (v / 10).toFixed(1))
+  : AbstainModel.rangeText(name, limits[name]).split("~");
 
-/* 조건 바꾸기. 여기서는 1000건으로 맞춘 모델만 쓴다 */
-const INPUTS = ["t", "m", "p", "alpha", "re"];
-const EXAMPLES = { // 두께 %, 캠버 %, 캠버 위치 10%, 받음각, Re 백만
-  plain: [12, 2, 4, 4, 4],
-  thin: [6, 2, 4, -4.8, 4],
-  outside: [12, 2, 4, 4, 7.5],
-};
-const GAUGE = 4; // J 막대의 끝 값
-let peeking = false;
+// 보류 사유를 이름, 값, 예측 제공 범위로 적는다
+function reasonTable(got, limits, re, cd) {
+  const list = got.out.map(({ name, value }) => [NAME[name][0], (name === "ln_re" ? speed(re) : value) + NAME[name][1], range(name, limits).join("~") + NAME[name][1]]);
+  const digits = got.j.toFixed(2) === limits.j.toFixed(2) ? 4 : 2; // 임계값을 살짝 넘으면 두 자리로는 같아 보인다
+  if (got.heavy) list.push(["앞전 하중 지수", got.j.toFixed(digits), `${limits.j.toFixed(digits)} 이하`]);
+  if (got.low) list.push(["예측 항력계수", cd.toFixed(5), `${got.floor.toFixed(5)} 이상`]);
+  return `<table>${table(["보류 사유", "값", "예측 제공 범위"], list)}</table>`;
+}
 
-function drawAirfoil(m, p, t, alpha, stop) {
-  const svg = $("airfoil"), w = svg.clientWidth, h = svg.clientHeight;
-  const chord = Math.min(w * 0.66, 520), turn = alpha * Math.PI / 180;
-  const at = ([x, z]) => { // 코드의 가운데를 두고 받음각만큼 앞전을 든다
-    const dx = (x - 0.5) * chord, dz = z * chord;
-    return [w / 2 + dx * Math.cos(turn) + dz * Math.sin(turn), h / 2 + dx * Math.sin(turn) - dz * Math.cos(turn)];
+/* 첫 화면. 1,000건 전체를 학습한 모델을 쓴다 */
+const INPUTS = ["t", "m", "p", "alpha", "re"]; // 두께 %, 캠버 %, 캠버 위치 10%, 받음각 도, 레이놀즈수 백만
+const EXAMPLES = { plain: [12, 2, 4, 4, 4], steep: [12, 2, 4, 12, 4], thin: [6, 2, 4, 6, 4], slow: [12, 2, 4, 4, 1.5] };
+const J_END = 3; // 앞전 하중 지수 눈금의 끝
+const read = () => INPUTS.map((id) => Number($(id).value));
+const field = (name) => document.querySelector(`[data-name=${name}]`);
+
+function arrow(kind, x, y, dx, dy, head) { // 머리까지 더한 길이가 (dx, dy) 다
+  const length = Math.hypot(dx, dy), size = Math.min(head, length), [ux, uy] = [dx / length, dy / length];
+  const [bx, by] = [x + dx - ux * size, y + dy - uy * size], half = size * 0.48;
+  return `<path class="${kind}" d="M${x} ${y}L${bx} ${by}"/><path class="${kind}-head" d="M${x + dx} ${y + dy}L${bx - uy * half} ${by + ux * half}L${bx + uy * half} ${by - ux * half}Z"/>`;
+}
+
+function drawAirfoil(t, m, p, alpha, re, got) {
+  const svg = $("airfoil"), w = svg.clientWidth, h = svg.clientHeight, narrow = w < 680;
+  const chord = 0.6 * w, turn = alpha * Math.PI / 180, [ox, oy] = [0.33 * w, 0.63 * h]; // 코드의 앞에서 4분의 1 되는 곳. 힘이 여기서 나온다
+  const at = ([x, z]) => {
+    const dx = (x - 0.25) * chord, dz = z * chord;
+    return [ox + dx * Math.cos(turn) + dz * Math.sin(turn), oy + dx * Math.sin(turn) - dz * Math.cos(turn)];
   };
-  const shape = AbstainModel.outline(m, p, t).map((q) => at(q).map((v) => v.toFixed(1)).join(" ")).join("L");
-  const left = w / 2 - chord / 2 - 14;
-  const arrows = [0.2, 0.35, 0.5, 0.65, 0.8].map((f) => {
-    const y = (f * h).toFixed(1);
-    return `<path class="flow" d="M${(left * 0.18).toFixed(1)} ${y}H${left.toFixed(1)}m-7 -4l7 4l-7 4"/>`;
-  }).join("");
-  svg.innerHTML = '<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
-    `<path d="M0 0V9" stroke="#20301f" stroke-width="2"/></pattern></defs>${arrows}<path class="body-${stop ? "stop" : "answer"}" d="M${shape}Z"/>`;
+  const points = AbstainModel.outline(m, p, t).map(at);
+  const heights = (from, to) => points.filter(([x]) => x > from && x < to).map(([, y]) => y); // 글자가 익형에 걸리지 않게 그 구간의 위아래 끝을 잰다
+
+  let out = `<text x="${narrow ? 12 : 18}" y="${narrow ? 24 : 30}" class="strong">NACA ${m}${m ? p : 0}${String(t).padStart(2, "0")}</text>`;
+  const left = narrow ? 12 : 18, flow = re * 1e6 * NU / 125 * 0.15 * w; // 흐름 화살표의 길이는 유속에 비례한다
+  for (const f of [0.27, 0.41, 0.55, 0.69, 0.83]) out += arrow("flow", left, f * h, flow, 0, 8);
+  out += `<text x="${left}" y="${h - 12}">유속 ${Math.round(re * 1e6 * NU)} m/s</text>`;
+
+  const reach = 0.75 * chord + 0.05 * w, [ex, ey] = [ox + reach * Math.cos(turn), oy + reach * Math.sin(turn)];
+  out += `<path class="guide" d="M${ox} ${oy}H${ox + reach + 6}M${ox} ${oy}L${ex} ${ey}"/>`;
+  out += `<path class="angle" d="M${ox + reach} ${oy}A${reach} ${reach} 0 0 ${alpha < 0 ? 0 : 1} ${ex} ${ey}"/>`;
+  const [ax, ay] = [ox + reach + 10, oy + reach * Math.sin(turn / 2) + 5];
+  out += narrow ? `<text x="${ax - 2}" y="${ay - 9}">받음각<tspan x="${ax - 2}" dy="19">${alpha.toFixed(1)}도</tspan></text>` : `<text x="${ax}" y="${ay}">받음각 ${alpha.toFixed(1)}도</text>`;
+  out += `<path class="body${got.stop ? " hold" : ""}" d="M${points.map((q) => q.map((v) => v.toFixed(1)).join(" ")).join("L")}Z"/>`;
+
+  if (!got.stop) {
+    const { lift, drag } = AbstainModel.arrows(got.cl, got.cd, (oy - 34) / 1.85), head = narrow ? 11 : 14; // 가장 큰 양력계수 1.8 이 그림 안에 든다
+    const label = Math.min(...heights(ox + 10, ox + 110)) - (narrow ? 12 : 16);
+    out += `<path class="leader" d="M${ox + drag - 3} ${oy - 4}V${label + 5}"/><text x="${ox + 14}" y="${label}">항력(${DRAG_SCALE}배)</text>`;
+    out += arrow("force", ox, oy, drag, 0, head);
+    if (Math.abs(lift) > 2) {
+      const edge = heights(ox - 60, ox), y = lift > 0 ? Math.min(oy - lift + 12, Math.min(...edge) - 8) : Math.max(oy - lift, Math.max(...edge) + 20);
+      out += arrow("force", ox, oy, 0, -lift, head) + `<text x="${ox - 14}" y="${y}" text-anchor="end">양력</text>`;
+    }
+    out += `<circle class="force-head" cx="${ox}" cy="${oy}" r="${narrow ? 3.5 : 4.5}"/>`;
+  }
+  svg.innerHTML = out;
+  svg.setAttribute("aria-label", `NACA ${m}${m ? p : 0}${String(t).padStart(2, "0")}, 받음각 ${alpha.toFixed(1)}도, ${got.stop ? "정밀 해석 필요" : `양력계수 ${got.cl.toFixed(3)}, 항력계수 ${got.cd.toFixed(5)}`}`);
 }
 
 function update() {
-  const [t, m, p, alpha, re] = INPUTS.map((id) => Number($(id).value));
-  const got = AbstainModel.judge(model, m, p, t, alpha, re * 1e6);
-  const naca = `${m}${m ? p : 0}${String(t).padStart(2, "0")}`;
-
-  $("t-out").textContent = `${t}%`;
-  $("m-out").textContent = `${m}%`;
-  $("p-out").textContent = m ? `앞에서 ${p * 10}%` : "캠버 없음";
-  $("alpha-out").textContent = `${alpha.toFixed(1)}도`;
-  $("re-out").textContent = `${re.toFixed(1)}백만`;
-  $("p").disabled = m === 0;
-  const value = { t: t / 100, m: m / 100, p: p / 10, alpha, re: Math.log(re * 1e6) };
-  for (const [id, name] of Object.entries({ t: "t", m: "camber", p: "camber_x", alpha: "alpha", re: "ln_re" })) {
-    const out = !(id === "p" && m === 0) && (value[id] < limits[name][0] || value[id] > limits[name][1]);
-    $(id).closest(".field").classList.toggle("out", out);
-    $(id).setAttribute("aria-valuetext", $(`${id}-out`).textContent + (out ? ", 학습 범위 밖" : ""));
+  const [t, m, p, alpha, re] = read(), got = AbstainModel.judge(model, m, p, t, alpha, re * 1e6);
+  const shown = { t: `${t}%`, camber: `${m}%`, camber_x: `앞에서 ${p * 10}%`, alpha: `${alpha.toFixed(1)}도`, ln_re: `${Math.round(re * 1e6 * NU)} m/s`, j: got.j.toFixed(2) };
+  for (const [name, text] of Object.entries(shown)) {
+    const box = field(name), out = name === "j" ? got.heavy : got.out.some((o) => o.name === name);
+    box.classList.toggle("out", out);
+    box.querySelector("output").textContent = text;
+    box.querySelector("input")?.setAttribute("aria-valuetext", text + (out ? ", 예측 제공 범위 밖" : ""));
   }
+  field("camber_x").classList.toggle("unused", m === 0); // 캠버가 0이면 위치가 정해지지 않는다
+  field("j").style.setProperty("--at", Math.min(1, got.j / J_END));
 
-  const hidden = got.stop && !peeking;
-  $("verdict").classList.toggle("is-stop", got.stop);
-  $("state").textContent = got.stop ? "멈춤" : "답함";
-  $("reason").textContent = got.stop ? `${got.reason} 같은 조건의 RANS 해석이 필요하다.` : "학습 범위 안이고 앞전 하중도 문턱 아래라 예측값을 낸다.";
-  $("peek").hidden = !got.stop;
-  $("peek").textContent = peeking ? "참고값 숨기기" : "참고값 보기";
-  $("peek").setAttribute("aria-expanded", String(peeking));
-  $("values").hidden = hidden;
-  $("cl").textContent = hidden ? "" : got.cl.toFixed(4);
-  $("cd").textContent = hidden ? "" : got.cd.toFixed(5);
-
-  $("j").textContent = got.j.toFixed(2) + (got.j > limits.j ? ", 문턱을 넘음" : "");
-  $("j-bar").style.width = `${Math.min(100, 100 * got.j / GAUGE)}%`;
-  $("j-bar").parentElement.classList.toggle("over", got.j > limits.j);
-  $("command").innerHTML = ["python -m abstain predict", `--naca ${naca}`, `--alpha ${alpha}`, `--re ${re}e6`].map((s) => `<span>${s}</span>`).join(" ");
-  $("mini-state").parentElement.classList.toggle("is-stop", got.stop);
-  $("mini-state").textContent = got.stop ? "멈춤" : "답함";
-  $("mini-value").textContent = hidden ? `J ${got.j.toFixed(2)}, CD 숨김` : `J ${got.j.toFixed(2)}, CD ${got.cd.toFixed(5)}`;
-  $("airfoil-text").textContent = `NACA ${naca}, 받음각 ${alpha.toFixed(1)}도, Re ${re.toFixed(1)}백만`;
-  drawAirfoil(m, p, t, alpha, got.stop);
+  const state = got.stop ? "정밀 해석 필요" : "예측 제공";
+  if ($("state").textContent !== state) $("state").textContent = state;
+  $("signal").classList.toggle("hold", got.stop);
+  $("result").innerHTML = got.stop ? reasonTable(got, limits, re * 1e6, got.cd)
+    : `<dl><div><dt>양력계수</dt><dd>${got.cl.toFixed(3)}</dd></div><div><dt>항력계수</dt><dd>${got.cd.toFixed(5)}</dd></div></dl>`;
+  drawAirfoil(t, m, p, alpha, re, got);
 
   const now = [t, m, p, alpha, re].join();
-  document.querySelectorAll("[data-example]").forEach((b) => {
-    if (b.dataset.example !== "missed") b.setAttribute("aria-pressed", String(EXAMPLES[b.dataset.example].join() === now));
-  });
+  document.querySelectorAll("[data-example]").forEach((b) => b.setAttribute("aria-pressed", String(EXAMPLES[b.dataset.example].join() === now)));
 }
 
-for (const [id, name, unit] of [["t", "t", "%"], ["m", "camber", "%"], ["p", "camber_x", "%"], ["alpha", "alpha", "도"], ["re", "ln_re", "백만"]])
-  $(`${id}-range`).textContent = `학습 범위 ${AbstainModel.rangeText(name, limits[name])}${unit}`;
-$("j-limit").style.left = `${100 * limits.j / GAUGE}%`;
-$("j-limit-text").textContent = `세로선이 문턱 ${limits.j.toFixed(2)}이다. 학습 자료의 80% 지점이다.`;
+// 손잡이 아래의 띠와 눈금
+for (const [name, id, unit] of [["t", "t", 0.01], ["camber", "m", 0.01], ["camber_x", "p", 0.1], ["alpha", "alpha", 1], ["ln_re", "re", 1e6]]) {
+  const { min, max } = $(id), ends = limits[name].map((v) => ((name === "ln_re" ? Math.exp(v) : v) / unit - min) / (max - min));
+  field(name).style.cssText = `--from:${Math.max(0, ends[0])};--to:${ends[1]}`;
+  field(name).insertAdjacentHTML("beforeend", `<small>${range(name, limits).map((v) => `<span>${v}</span>`).join("")}</small>`);
+}
+field("j").style.cssText = `--from:0;--to:${limits.j / J_END}`;
+field("j").insertAdjacentHTML("beforeend", `<small><span>0</span><span>${limits.j.toFixed(2)}</span></small>`);
 
-INPUTS.forEach((id) => $(id).addEventListener("input", () => { peeking = false; update(); }));
+let moving = 0;
+function moveTo(goal) { // 예시를 누르면 손잡이와 익형이 바뀌는 과정을 잠깐 보여 준다
+  const from = read(), start = performance.now(), time = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 500;
+  const frame = (now) => {
+    const s = Math.min(1, Math.max(0, (now - start) / time)), k = s * s * (3 - 2 * s);
+    INPUTS.forEach((id, i) => { $(id).value = from[i] + k * (goal[i] - from[i]); });
+    update();
+    if (s < 1) moving = requestAnimationFrame(frame);
+  };
+  cancelAnimationFrame(moving);
+  moving = requestAnimationFrame(frame);
+}
+INPUTS.forEach((id) => $(id).addEventListener("input", () => { cancelAnimationFrame(moving); update(); }));
 $("controls").addEventListener("submit", (e) => e.preventDefault());
-$("peek").addEventListener("click", () => { peeking = !peeking; update(); });
+document.querySelectorAll("[data-example]").forEach((b) => b.addEventListener("click", () => moveTo(EXAMPLES[b.dataset.example])));
 
-/* 1000건. 여기서는 저장된 교차검증 예측만 쓴다 */
-const LABEL = { ok: "답했고 맞음", missed: "답했는데 틀림(놓침)", saved: "멈췄고 틀렸을 것(막음)", wasted: "멈췄지만 맞았을 것(헛걸음)" };
+/* 1,000건 시험 결과. 저장된 교차검증 예측을 쓴다 */
+const LABEL = { ok: "정상 제공", missed: "미검출 오류", saved: "사전 차단", wasted: "불필요한 보류" };
+const VERDICT = { 지킴: "충족", 깨짐: "초과", 보류: "판단 보류", "자료 부족": "자료 부족" };
 const rows = cases.rows.map((r) => {
   const c = Object.fromEntries(cases.columns.map((name, i) => [name, r[i]]));
   c.kind = c.stop ? (c.fail ? "saved" : "wasted") : c.fail ? "missed" : "ok";
@@ -109,29 +136,43 @@ const rows = cases.rows.map((r) => {
   return c;
 }).sort((a, b) => a.cd - b.cd);
 const missed = rows.filter((c) => c.kind === "missed").sort((a, b) => Math.abs(b.error) - Math.abs(a.error));
-let shown = rows, picked = missed[0] || rows[0], spot = () => [0, 0];
 
+const book = facts.ledger, cell = (key, kind) => `<b>${count(book[key])}</b><small>${mark(kind)}${LABEL[kind]}</small>`, sum = (...keys) => `<b>${count(keys.reduce((s, k) => s + book[k], 0))}</b>`;
+$("ledger").innerHTML = "<caption>예측 제공과 보류에 따른 조건 수</caption>" + table(["구분", "허용 오차 이내", "허용 오차 초과", "합계"], [
+  ["예측 제공", cell("answered_ok", "ok"), cell("missed", "missed"), sum("answered_ok", "missed")],
+  ["예측 보류", cell("wasted", "wasted"), cell("saved", "saved"), sum("wasted", "saved")],
+  ["합계", sum("answered_ok", "wasted"), sum("missed", "saved"), sum("answered_ok", "wasted", "missed", "saved")],
+]);
+$("rates").innerHTML = "<caption>허용 오차 초과율과 판정(기준 5%)</caption>" + table(["구분", "초과/전체", "초과율", "95% 신뢰 상한", "판정"],
+  [["전체 조건", facts.answer_all], ["예측 제공 조건", facts.answered], ["모델 선택에 쓰지 않은 조건", facts.fresh]]
+    .map(([name, r]) => [name, `${r.failures}/${count(r.n)}`, percent(r.rate), percent(r.high), VERDICT[r.verdict]])) +
+  "<tfoot><tr><td colspan=\"5\">허용 오차 항력계수 5%, 양력계수 0.03</td></tr></tfoot>";
+$("rerun").textContent = `재실험 결과이며, 1차 실험에서는 항력 모델의 학습이 실패하여 예측을 제공한 ${facts.first.n}건 가운데 ${facts.first.failures}건이 허용 오차를 벗어났다.`;
+$("filter").insertAdjacentHTML("beforeend", [["all", "전체"], ...Object.entries(LABEL)].map(([kind, name]) =>
+  `<label><input type="radio" name="show" value="${kind}"><span>${kind === "all" ? "" : mark(kind)}${name} ${count(kind === "all" ? rows.length : rows.filter((c) => c.kind === kind).length)}</span></label>`).join(""));
+
+let shown = rows, picked = missed[0], spot = () => [0, 0];
 const DIAMOND = (x, y, r) => `M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}Z`;
 
 function drawPlot() {
   const svg = $("scatter"), w = svg.clientWidth, h = svg.clientHeight;
-  const [left, right, top, bottom] = [44, 12, 10, 26];
+  const [left, right, top, bottom] = [44, 12, 10, 28];
   const [low, high] = [Math.log(0.0065), Math.log(0.05)], edge = Math.asinh(100 / 2);
   const px = (cd) => left + (w - left - right) * (Math.log(cd) - low) / (high - low);
-  const py = (e) => top + (h - top - bottom) * (1 - Math.asinh(e / 2) / edge) / 2; // 가운데를 넓힌 눈금
+  const py = (e) => top + (h - top - bottom) * (1 - Math.asinh(e / 2) / edge) / 2; // 작은 오차가 보이도록 가운데를 넓힌 눈금
   spot = (c) => [px(c.cd), py(c.error)];
   let out = `<rect class="band" x="${left}" width="${w - left - right}" y="${py(5)}" height="${py(-5) - py(5)}"/>`;
   for (const e of [-50, -20, -5, 0, 5, 20, 50])
-    out += `<line class="${e ? "grid" : "zero"}" x1="${left}" x2="${w - right}" y1="${py(e)}" y2="${py(e)}"/><text class="tick" x="${left - 7}" y="${py(e) + 4}" text-anchor="end">${e > 0 ? "+" : ""}${e}</text>`;
+    out += `<line class="${e ? "grid" : "zero"}" x1="${left}" x2="${w - right}" y1="${py(e)}" y2="${py(e)}"/><text class="tick" x="${left - 7}" y="${py(e) + 5}" text-anchor="end">${e > 0 ? "+" : ""}${e}</text>`;
   for (const cd of [0.007, 0.01, 0.015, 0.02, 0.03, 0.045])
-    out += `<line class="grid" x1="${px(cd)}" x2="${px(cd)}" y1="${top}" y2="${h - bottom}"/><text class="tick" x="${px(cd)}" y="${h - 7}" text-anchor="middle">${cd}</text>`;
-  for (const kind of ["ok", "wasted", "saved", "missed"]) // 틀린 건을 맨 위에 그린다
+    out += `<text class="tick" x="${px(cd)}" y="${h - 7}" text-anchor="middle">${cd}</text>`;
+  for (const kind of ["ok", "wasted", "saved", "missed"]) // 허용 오차를 벗어난 조건을 맨 위에 그린다
     for (const c of shown) {
       if (c.kind !== kind) continue;
       const [x, y] = spot(c).map((v) => Number(v.toFixed(1)));
       out += c.fail ? `<path class="dot-${kind}" d="${DIAMOND(x, y, 6.5)}"/>` : `<circle class="dot-${kind}" cx="${x}" cy="${y}" r="3.4"/>`;
     }
-  svg.innerHTML = out + '<g id="near"></g><circle class="picked" id="picked" r="11"/>';
+  svg.innerHTML = out + `<g id="near"></g><circle class="picked" id="picked" r="11"/>`;
   movePick();
 }
 
@@ -144,17 +185,16 @@ function movePick() {
 function pick(c) {
   picked = c;
   movePick();
-  $("position").textContent = `${shown.indexOf(c) + 1} / ${shown.length}`;
+  $("position").textContent = `${count(shown.indexOf(c) + 1)} / ${count(shown.length)}`;
   $("prev").setAttribute("aria-disabled", String(c === shown[0])); // disabled 로 막으면 키보드 초점이 사라진다
   $("next").setAttribute("aria-disabled", String(c === shown[shown.length - 1]));
-  const line = (name, cl, cd, base) => `<tr><th scope="row">${name}</th><td>${cl.toFixed(4)}</td><td>${cd.toFixed(5)}</td>` +
-    `<td>${base ? `${signed(100 * (cd / c.cd - 1), 1)}%` : ""}</td></tr>`;
-  const why = c.stop ? c.reason : `앞전 하중 J(${c.j.toFixed(2)})가 문턱(${c.j_limit.toFixed(2)})을 넘지 않고 학습 범위 안이라 답했다.`;
-  $("detail").innerHTML = `<h3>${use(c.kind)}${LABEL[c.kind]}</h3>` +
-    `<p>두께 ${(100 * c.t).toFixed(1)}%, ${c.camber ? `최대 캠버 ${(100 * c.camber).toFixed(1)}%(앞에서 ${(100 * c.camber_x).toFixed(0)}%)` : "캠버 없음"}, 받음각 ${c.alpha.toFixed(1)}도, Re ${(c.re / 1e6).toFixed(2)}백만</p>` +
-    '<table><thead><tr><th scope="col">값</th><th scope="col">CL</th><th scope="col">CD</th><th scope="col">CD 차이</th></tr></thead><tbody>' +
-    line("RANS 정답", c.cl, c.cd, false) + line("모델 예측", c.cl_pred, c.cd_pred, true) + line("NeuralFoil", c.nf_cl, c.nf_cd, true) +
-    `</tbody></table><p>${why}</p><p class="source">NeuralFoil은 보정하지 않은 값이다. 자료 이름 ${c.name}</p>`;
+  const line = (name, cl, cd) => [name, cl.toFixed(4), cd.toFixed(5), `${signed(100 * (cd / c.cd - 1), 1)}%`];
+  const own = { ...cases.limits[c.fold], j: c.j_limit }, got = AbstainModel.decide(own, { ...c, ln_re: Math.log(c.re) }, c.cd_pred, c.j);
+  const about = [["두께", percent(c.t)], ...(c.camber ? [["캠버", percent(c.camber)], ["캠버 위치", `앞에서 ${(100 * c.camber_x).toFixed(0)}%`]] : []),
+    ["받음각", `${c.alpha.toFixed(1)}도`], ["유속", `${speed(c.re)} m/s`], ...(c.stop ? [] : [["앞전 하중 지수", `${c.j.toFixed(2)}(임계값 ${c.j_limit.toFixed(2)})`]])];
+  $("detail").innerHTML = `<h3>${mark(c.kind)}${LABEL[c.kind]}</h3>` +
+    `<table>${table(["구분", "양력계수", "항력계수", "항력 오차"], [["RANS 해석", c.cl.toFixed(4), c.cd.toFixed(5), "기준"], line("AI 예측", c.cl_pred, c.cd_pred), line("NeuralFoil", c.nf_cl, c.nf_cd)])}</table>` +
+    `<dl>${about.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join("")}</dl>` + (c.stop ? reasonTable(got, own, c.re, c.cd_pred) : "");
 }
 
 function step(by) {
@@ -173,7 +213,7 @@ function nearest(event) {
   const box = $("scatter").getBoundingClientRect(), x = event.clientX - box.left, y = event.clientY - box.top;
   let best = null, gap = 26;
   for (const c of shown) {
-    const [a, b] = spot(c), d = Math.hypot(a - x, b - y) - (c.fail ? 3 : 0); // 틀린 건은 표시가 더 크다
+    const [a, b] = spot(c), d = Math.hypot(a - x, b - y) - (c.fail ? 3 : 0); // 마름모는 표시가 더 크다
     if (d < gap) [best, gap] = [c, d];
   }
   return best;
@@ -184,7 +224,7 @@ $("scatter").addEventListener("pointermove", (e) => {
   const c = e.pointerType === "mouse" && nearest(e);
   if (!c) { $("near").innerHTML = ""; return; }
   const [x, y] = spot(c), flip = x > $("scatter").clientWidth - 150;
-  $("near").innerHTML = `<circle class="near" cx="${x}" cy="${y}" r="8"/><text class="tip" x="${x + (flip ? -14 : 14)}" y="${Math.max(16, y - 10)}" text-anchor="${flip ? "end" : "start"}">CD 오차 ${signed(c.error, 1)}%</text>`;
+  $("near").innerHTML = `<circle class="near" cx="${x}" cy="${y}" r="8"/><text class="tip" x="${x + (flip ? -14 : 14)}" y="${Math.max(16, y - 10)}" text-anchor="${flip ? "end" : "start"}">항력 오차 ${signed(c.error, 1)}%</text>`;
 });
 $("scatter").addEventListener("pointerleave", () => { $("near").innerHTML = ""; });
 $("scatter").addEventListener("keydown", (e) => {
@@ -197,24 +237,8 @@ $("prev").addEventListener("click", () => step(-1));
 $("next").addEventListener("click", () => step(1));
 $("filter").addEventListener("change", (e) => show(e.target.value));
 
-$("missed-table").innerHTML = "<thead><tr>" + ["CD 오차 %", "두께 %", "받음각", "Re 백만", "J", "정답 CD", "예측 CD", "CL 오차"].map((h) => `<th scope="col">${h}</th>`).join("") + "</tr></thead><tbody>" +
-  missed.map((c) => "<tr>" + [signed(c.error, 1), (100 * c.t).toFixed(1), c.alpha.toFixed(1), (c.re / 1e6).toFixed(2), c.j.toFixed(2), c.cd.toFixed(5), c.cd_pred.toFixed(5), signed(c.cl_pred - c.cl, 4)]
-    .map((v) => `<td>${v}</td>`).join("") + "</tr>").join("") + "</tbody>";
-
-/* 예시 버튼 */
-document.querySelectorAll("[data-example]").forEach((button) => button.addEventListener("click", () => {
-  if (button.dataset.example === "missed") { // 놓친 건은 슬라이더 모델이 이미 배웠으므로 아래 저장된 결과로 보낸다
-    picked = missed[0];
-    show("missed");
-    $("cases-title").scrollIntoView();
-    $("scatter").focus({ preventScroll: true });
-    return;
-  }
-  EXAMPLES[button.dataset.example].forEach((v, i) => { $(INPUTS[i]).value = v; });
-  peeking = false;
-  update();
-}));
-if (!missed.length) document.querySelector("[data-example=missed]").replaceWith("규칙이 놓친 건은 없다.");
+$("missed-table").innerHTML = table(["항력 오차(%)", "두께(%)", "받음각(도)", "유속(m/s)", "앞전 하중 지수", "RANS 항력계수", "예측 항력계수", "양력계수 오차"],
+  missed.map((c) => [signed(c.error, 1), (100 * c.t).toFixed(1), c.alpha.toFixed(1), speed(c.re), c.j.toFixed(2), c.cd.toFixed(5), c.cd_pred.toFixed(5), signed(c.cl_pred - c.cl, 4)]));
 
 update();
 show("all");

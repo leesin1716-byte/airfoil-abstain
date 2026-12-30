@@ -94,9 +94,9 @@ pip install -e .
 
 ```
 $ python -m abstain predict --naca 2412 --alpha 4 --re 4e6
-답함. CL 0.6504, CD 0.00967
+예측 제공. CL 0.6504, CD 0.00967
 $ python -m abstain predict --naca 4406 --alpha -4.4 --re 4e6
-멈춤. 앞전 하중 J(1.43)가 문턱(1.40)보다 크다. 두께에 비해 받음각이 이상 받음각에서 멀다. 같은 조건의 RANS 해석이 필요하다.
+예측 보류. 앞전 하중 지수 J(1.43)가 임계값(1.40)보다 크다. 두께에 비해 받음각이 이상 받음각에서 멀다. 같은 조건의 RANS 해석이 필요하다.
 ```
 
 후보 목록을 거른다. `후보.csv`에는 `naca, alpha, re` 열이 있어야 한다.
