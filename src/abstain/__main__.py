@@ -44,7 +44,7 @@ def judge_rows(rows):
     return pd.DataFrame({
         "판정": np.where(got["stop"], "예측 보류", "예측 제공"),
         # rule.py 는 결과를 낼 때 고정한 코드라 그대로 두고, 보여 줄 때만 보고서의 용어로 바꾼다
-        "이유": got["reason"].str.replace("앞전 하중 J", "앞전 하중 지수 J").str.replace("문턱", "임계값"),
+        "이유": got["reason"].str.replace(r"앞전 하중 J(\(.+?\))가 문턱(\(.+?\))보다 크다\. .+?멀다\.", r"앞전 하중 지수 J\1가 임계값\2을 넘는다.", regex=True),
         "cl": pred["cl"].where(~got["stop"].astype(bool)), "cd": pred["cd"].where(~got["stop"].astype(bool)), "J": got["j"],
     }, index=rows.index)
 
@@ -66,7 +66,11 @@ def main(argv=None):
         if row["판정"] == "예측 제공":
             print(f"예측 제공. CL {row['cl']:.4f}, CD {row['cd']:.5f}")
         else:
-            print(f"예측 보류. {row['이유']} 같은 조건의 RANS 해석이 필요하다.")
+            reason = row["이유"]
+            for end, link in (("넘는다.", "넘어"), ("밖이다.", "밖이어서"), ("아니다.", "아니어서")):  # 입력을 읽지 못한 사유에는 붙이지 않는다
+                if reason.endswith(end):
+                    reason = f"{reason.removesuffix(end)}{link} 같은 조건의 RANS 해석이 필요하다."
+            print(f"예측 보류. {reason}")
         return
     rows = pd.read_csv(args.input, dtype={"naca": str}, encoding="utf-8-sig")
     if not {"naca", "alpha", "re"} <= set(rows.columns):

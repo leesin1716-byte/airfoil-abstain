@@ -46,11 +46,11 @@ def readme_phrases():
     low_re = POST["shifts"]["re_low"]["box_off"]["answered"]
     assert [POST["verdicts"][k] for k in "12"] == ["지킴", "지킴"] and j["verdict"] == "차이를 확인하지 못했다" and FRESH["answer_all"]["verdict"] == "보류"
     return [
-        f"해석 자료 {TOTAL}건을", f"유동 해석 {TOTAL}건을 {FOLDS}겹 교차검증", f"허용 오차(항력계수 {pct(MAIN['cd_rel'], 0)}, 양력계수 {MAIN['cl_abs']})를 벗어난 예측 {everything['failures']}건 가운데 {BOOK['saved']}건을 정답을",
-        f"커밋 `{S['first']['commit'][:7]}`로 고정", f"실패율은 기준 {LIMIT}를 충족", f"{TOTAL}건의 실패율은 {pct(everything['rate'])}, {pct(FROZEN['judge']['confidence'], 0)} 신뢰 상한은 {pct(everything['high'])}였으며",
+        f"해석 자료 {TOTAL}건을", f"유동 해석 {TOTAL}건을 {FOLDS}겹 교차검증", f"허용 오차(항력계수 {pct(MAIN['cd_rel'], 0)}, 양력계수 {MAIN['cl_abs']})를 벗어난 예측 {everything['failures']}건 가운데 {BOOK['saved']}건을 미리",
+        f"실패율은 기준 {LIMIT}를 충족", f"{TOTAL}건의 실패율은 {pct(everything['rate'])}, {pct(FROZEN['judge']['confidence'], 0)} 신뢰 상한은 {pct(everything['high'])}였으며",
         f"쓰지 않은 {FRESH['n']}건에서는 상한이 {pct(FRESH['answer_all']['high'])}로 판단 보류", f"중앙값은 {pct(accuracy['M2']['cd_rel_median'], 2)}로 직선으로 보정한 NeuralFoil({pct(accuracy['M3']['cd_rel_median'], 2)})보다 작았으나",
         f"오차가 {pct(MAIN['cd_rel'], 0)}를 넘은 조건은 {big['M2']['cd_over_5pct']}건으로 NeuralFoil({big['M3']['cd_over_5pct']}건)보다 많았다", f"오류 {everything['failures']}건 가운데 {BOOK['saved']}건을 사전에 차단",
-        f"예측을 보류한 {STOPPED}건에서", f"기댓값 {STOPPED * everything['rate']:.1f}건보다 많았다", f"반면 {BOOK['wasted']}건은", f"오류 1건을 차단하는 데 {ALL['breakeven']:.1f}건을",
+        f"예측을 보류한 {STOPPED}건에서 차단한 오류 {BOOK['saved']}건은", f"기댓값 {STOPPED * everything['rate']:.1f}건보다 많았다", f"반면 {BOOK['wasted']}건은", f"오류 1건을 차단할 때마다 평균 {ALL['breakeven']:.1f}건의",
         f"실패율이 {pct(low_re['rate'])}로 높아졌다", f"{low_re['n']}건 가운데 {low_re['failures']}건이 허용", *table_rows("전체 실패율(신뢰 상한)", "예측 제공 조건의 실패율(신뢰 상한)"),
         "1차 실험에서는", f"예측을 제공한 {FIRST_ALL['answered']['n']}건 가운데 {FIRST_ALL['ledger']['missed']}건이 허용", "2차원 비압축", "NACA 4자리와 5자리",
         f"지수만 차단한 오류는 {j['all']['only_j']}건, 받음각만 차단한 오류는 {j['all']['only_alpha']}건", f"조건 {n_target()}건을 제외하면 {j['without_target']['only_j']}건 대 {j['without_target']['only_alpha']}건으로",

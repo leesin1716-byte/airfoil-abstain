@@ -17,7 +17,7 @@ def plain():
     text = re.sub(r"</t[dh]>\s*<t[dh][^>]*>", " | ", text.replace("<br>", " "))
     text = re.sub(r"</t[dh]></tr>", " |", re.sub(r"<tr><t[dh][^>]*>", "| ", text))
     text = html.unescape(re.sub(r"<[^>]+>", "", text))
-    return re.sub(r"<(표|그림) \d>|^\d\. |표 2에서", "", text, flags=re.M)
+    return re.sub(r"<(표|그림) \d>|^\d\. |표 2의", "", text, flags=re.M)
 
 
 def report_phrases():
@@ -67,13 +67,14 @@ def report_phrases():
         f"중앙값은 {pct(accuracy['M2']['cd_rel_median'], 2)}로 NeuralFoil({pct(accuracy['M3']['cd_rel_median'], 2)})보다 작았지만, 오차가 {pct(MAIN['cd_rel'], 0)}를 넘은 조건은 {big['M2']['cd_over_5pct']}건으로 NeuralFoil({big['M3']['cd_over_5pct']}건)보다 많았다",
         # 결과 2
         f"보류 규칙은 오류 {everything['failures']}건 가운데 {BOOK['saved']}건을 사전에", f"보류 규칙은 {TOTAL}건 가운데 {STOPPED}건의 예측을", f"이 가운데 {BOOK['saved']}건은 실제로", f"{BOOK['wasted']}건은 예측을 제공하여도",
-        f"기댓값은 {STOPPED * everything['rate']:.1f}건으로 규칙의 효과는 유의하였지만(p 0.0001 미만), 오류 1건을 차단하는 데 {ALL['breakeven']:.1f}건을 보류하여야",
+        f"기댓값은 {STOPPED * everything['rate']:.1f}건으로 규칙의 효과는 유의하였지만(p 0.0001 미만), 오류 1건을 차단할 때마다 평균 {ALL['breakeven']:.1f}건의",
         f"초과가 {why['leading_edge']}건, 학습 범위의 이탈이 {why['out_of_range']}건이었다({why['leading_edge'] + why['out_of_range'] - STOPPED}건 중복)", f"제공한 {answered['n']}건의 실패율은 {pct(answered['rate'])}로",
         f"차단하지 못한 {BOOK['missed']}건의 최대 항력 오차는 {pct(ALL['max_cd_rel_answered'], 0)}였다", f"이 가운데 {left_side}건은 받음각이",
         # 결과 3
+        f"차이는 실패 보고 조건 {target}건에 좌우되었다",
         f"신호 하나로 {signals['s_j']['stopped']}건을", f"신호 하나만으로 {signals['s_j']['stopped']}건({pct(stop, 0)})을 보류하였을 때 앞전 하중 지수는 오류 {signals['s_j']['saved']}건, 받음각은 {signals['s_alpha']['saved']}건을",
         f"한쪽만 차단한 오류는 {j['all']['only_j']}건 대 {j['all']['only_alpha']}건이었다(p {j['all']['p']:.3f})", f"조건 {target}건을 제외하면 {some['s_j']['saved']}건 대 {some['s_alpha']['saved']}건으로",
-        f"오류도 {j['without_target']['only_j']}건 대 {j['without_target']['only_alpha']}건에 그쳐(p {j['without_target']['p']:.2f})", f"분산)는 {signals['s_gp']['saved']}건, NeuralFoil과의 차이는 {signals['s_nf_gap']['saved']}건을",
+        f"오류도 {j['without_target']['only_j']}건 대 {j['without_target']['only_alpha']}건에 그쳐(p {j['without_target']['p']:.2f})", f"표준편차)는 {signals['s_gp']['saved']}건, NeuralFoil과의 차이는 {signals['s_nf_gap']['saved']}건을",
         # 결과 4
         f"낮으면 실패율이 {pct(off['re_low']['rate'])}로 높아졌다", f"제공 조건의 실패율. 세로선은 {level} 단측", "레이놀즈수 3~5백만의 조건으로 학습한 모델을 3백만보다",
         f"제공한 {off['re_low']['n']}건 가운데 {off['re_low']['failures']}건이", f"최대 항력 오차는 {pct(POST['shifts']['re_low']['box_off']['max_cd_rel_answered'], 0)}였다", f"{off['aoa_low']['n']}건이 모두",

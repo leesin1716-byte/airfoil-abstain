@@ -19,7 +19,11 @@ def test_predict(capsys):
     cli.main(["predict", "--naca", "2412", "--alpha", "40", "--re", "4e6"])
     out = capsys.readouterr().out
     assert out.startswith("예측 보류") and "받음각" in out and "CD " not in out
-    assert "앞전 하중 지수 J(" in out and "임계값(" in out and "문턱" not in out
+    assert "앞전 하중 지수 J(" in out and "임계값(" in out and "문턱" not in out and out.endswith("넘어 같은 조건의 RANS 해석이 필요하다.\n")
+    cli.main(["predict", "--naca", "2412", "--alpha", "0", "--re", "1e9"])
+    assert capsys.readouterr().out.endswith("밖이어서 같은 조건의 RANS 해석이 필요하다.\n")
+    cli.main(["predict", "--naca", "23112", "--alpha", "4", "--re", "4e6"])
+    assert "RANS" not in capsys.readouterr().out
 
 
 def test_screen(tmp_path, capsys):
