@@ -61,17 +61,21 @@ var AbstainModel = (function () {
     return { cl: value.cl, cd: Math.exp(value.ln_cd) };
   }
 
-  const three = (v) => String(Number(v.toPrecision(3)));
+  // 화면에 적는 단위(도, 백만, %)의 100배. 소수 둘째 자리에서 자르려고 쓴다
+  const hundredths = (name, v) => Math.round((name === "alpha" ? 100 * v : name === "ln_re" ? Math.exp(v) / 1e4 : 1e4 * v) * 1e6) / 1e6;
 
-  function describe(name, value, [low, high]) {
-    if (name === "alpha") return `받음각 ${value.toFixed(2)}도가 학습 범위 ${low.toFixed(2)}~${high.toFixed(2)}도 밖이다.`;
-    if (name === "ln_re") {
-      const [v, a, b] = [value, low, high].map((x) => three(Math.exp(x) / 1e6));
-      return `Re ${v}백만이 학습 범위 ${a}~${b}백만 밖이다.`;
-    }
+  // 학습 범위를 안쪽으로 잘라 적는다. 반올림하면 최대 캠버 6.998%가 7.00%로 보여, 7%에서 멈추는 까닭을 알 수 없다
+  function rangeText(name, [low, high]) {
+    return `${(Math.ceil(hundredths(name, low)) / 100).toFixed(2)}~${(Math.floor(hundredths(name, high)) / 100).toFixed(2)}`;
+  }
+
+  // 벗어난 값은 바깥쪽으로 자른다
+  function describe(name, value, limit) {
+    const v = ((value < limit[0] ? Math.floor : Math.ceil)(hundredths(name, value)) / 100).toFixed(2), span = rangeText(name, limit);
+    if (name === "alpha") return `받음각 ${v}도가 학습 범위 ${span}도 밖이다.`;
+    if (name === "ln_re") return `Re ${v}백만이 학습 범위 ${span}백만 밖이다.`;
     const word = { t: "두께", camber: "최대 캠버", camber_x: "최대 캠버 위치" }[name];
-    const [v, a, b] = [value, low, high].map((x) => (100 * x).toFixed(2));
-    return `${word} ${v}%가 학습 범위 ${a}~${b}% 밖이다.`;
+    return `${word} ${v}%가 학습 범위 ${span}% 밖이다.`;
   }
 
   // 공개 규칙. 범위 밖, 앞전 하중, 물리 하한 중 하나면 멈춘다
@@ -82,9 +86,10 @@ var AbstainModel = (function () {
       if (f[name] < limits[name][0] || f[name] > limits[name][1]) reasons.push(describe(name, f[name], limits[name]));
     }
     const j = Math.abs(f.alpha - f.alpha_i) / DEG / f.t;
-    if (j > limits.j) reasons.push(`앞전 하중 J ${j.toFixed(2)}가 문턱 ${limits.j.toFixed(2)}보다 크다. 두께에 비해 받음각이 크다.`);
+    const digits = j.toFixed(2) !== limits.j.toFixed(2) ? 2 : 4; // 문턱을 살짝 넘으면 두 자리로는 같아 보인다
+    if (j > limits.j) reasons.push(`앞전 하중 J(${j.toFixed(digits)})가 문턱(${limits.j.toFixed(digits)})보다 크다. 두께에 비해 받음각이 이상 받음각에서 멀다.`);
     const floor = 2 * 1.328 / Math.sqrt(Math.exp(f.ln_re));
-    if (!(cd >= floor)) reasons.push(`예측 항력 ${cd.toFixed(5)}가 물리 하한 ${floor.toFixed(5)} 이상이 아니다.`);
+    if (!(cd >= floor)) reasons.push(`예측 항력(${cd.toFixed(5)})이 물리 하한(${floor.toFixed(5)}) 이상이 아니다.`);
     return { j, stop: reasons.length > 0, reason: reasons.join(" ") };
   }
 
@@ -95,7 +100,7 @@ var AbstainModel = (function () {
     return { ...value, ...decide(model.limits, f, value.cd) };
   }
 
-  return { camberLine, outline, features, predict, decide, judge };
+  return { camberLine, outline, features, predict, rangeText, decide, judge };
 })();
 
 if (typeof module !== "undefined") module.exports = AbstainModel;

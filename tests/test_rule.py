@@ -1,4 +1,6 @@
 # 공개 멈춤 규칙(범위, 앞전 하중, 물리 하한)과 이유 문장을 확인하는 시험
+import re
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -59,6 +61,18 @@ def test_physical_floor(limits):
     for cd in (floor * 0.999, -1, np.nan):
         got = one(limits, cd=cd)
         assert got["stop"] and got["below_floor"] and "항력" in got["reason"]
+
+
+def test_range_text_never_contradicts_itself(limits):
+    """범위 끝을 살짝 넘은 값이 문장에서는 범위 안으로 보이던 것(7.00%가 0.00~7.00% 밖)을 막는다."""
+    for change in ({"digits": (7, 4, 12)}, {"re": 6e6}, {"digits": (2, 4, 20)}, {"digits": (2, 4, 5)}, {"alpha": limits["alpha"][0] - 1e-3}, {"alpha": limits["alpha"][1] + 1e-3}):
+        text = one(limits, **change)["reason"]
+        value, low, high = map(float, re.search(r"(-?[\d.]+)(?:%가|도가|백만이) 학습 범위 (-?[\d.]+)~(-?[\d.]+)", text).groups())
+        assert not low <= value <= high, text
+    text = one({**limits, "j": 1.0}, digits=(0, 0, 10), alpha=np.degrees(0.1002))["reason"]
+    assert "J(1.0020)가 문턱(1.0000)보다" in text
+    text = one({**limits, "camber": [0.0, 0.06998]}, digits=(7, 4, 12))["reason"]
+    assert "최대 캠버 7.00%가 학습 범위 0.00~6.99% 밖이다." in text
 
 
 def test_box_off(limits):

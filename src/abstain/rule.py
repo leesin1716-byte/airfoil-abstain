@@ -24,13 +24,20 @@ def laminar_floor(ln_re):
 
 
 def _describe(name, value, low, high):
-    if name == "alpha":
-        return f"받음각 {value:.2f}도가 학습 범위 {low:.2f}~{high:.2f}도 밖이다."
+    """범위의 끝은 안쪽으로, 벗어난 값은 바깥쪽으로 자른다. 반올림하면 7.00%가 0.00~7.00% 밖이라는 문장이 나온다."""
     if name == "ln_re":
         value, low, high = (np.exp(v) / 1e6 for v in (value, low, high))
-        return f"Re {value:.3g}백만이 학습 범위 {low:.3g}~{high:.3g}백만 밖이다."
+    elif name != "alpha":
+        value, low, high = 100 * value, 100 * low, 100 * high
+    value, low, high = (round(100 * v, 6) for v in (value, low, high))
+    value = np.floor(value) if value < low else np.ceil(value)
+    value, low, high = (f"{v / 100:.2f}" for v in (value, np.ceil(low), np.floor(high)))
+    if name == "alpha":
+        return f"받음각 {value}도가 학습 범위 {low}~{high}도 밖이다."
+    if name == "ln_re":
+        return f"Re {value}백만이 학습 범위 {low}~{high}백만 밖이다."
     word = {"t": "두께", "camber": "최대 캠버", "camber_x": "최대 캠버 위치"}[name]
-    return f"{word} {100 * value:.2f}%가 학습 범위 {100 * low:.2f}~{100 * high:.2f}% 밖이다."
+    return f"{word} {value}%가 학습 범위 {low}~{high}% 밖이다."
 
 
 def decide(features, cd_pred, limits, box=True):
@@ -48,11 +55,12 @@ def decide(features, cd_pred, limits, box=True):
         j = np.nan if invalid else float(leading_edge_load(f))
         heavy = j > limits["j"]
         if heavy:
-            reasons.append(f"앞전 하중 J {j:.2f}가 문턱 {limits['j']:.2f}보다 크다. 두께에 비해 받음각이 크다.")
+            digits = 2 if f"{j:.2f}" != f"{limits['j']:.2f}" else 4  # 문턱을 살짝 넘으면 두 자리로는 같아 보인다
+            reasons.append(f"앞전 하중 J({j:.{digits}f})가 문턱({limits['j']:.{digits}f})보다 크다. 두께에 비해 받음각이 이상 받음각에서 멀다.")
         floor = laminar_floor(f["ln_re"])
         low = not cd >= floor
         if low and not invalid:
-            reasons.append(f"예측 항력 {cd:.5f}가 물리 하한 {floor:.5f} 이상이 아니다.")
+            reasons.append(f"예측 항력({cd:.5f})이 물리 하한({floor:.5f}) 이상이 아니다.")
         outside = invalid or bool(far)
         rows.append({
             "out_of_range": outside, "leading_edge": heavy, "below_floor": low, "j": j,
