@@ -103,12 +103,14 @@ python -m abstain screen 후보.csv -o 결과.csv
 숫자를 확인한다.
 
 ```
-python -m pytest                            # 약 1분. 이 문서의 숫자도 결과 파일과 맞춰 본다
+python -m pytest                            # 1~2분. 이 문서의 숫자도 결과 파일과 맞춰 본다
 python scripts/05_figures.py                # 저장된 결과에서 표와 그림을 다시 만든다
 python scripts/04_run.py --posthoc 다시     # 1000건을 처음부터 다시 돌린다. 작업 5개로 약 40분
 ```
 
-마지막 명령은 `results/posthoc_다시/`에 새로 쓰고, 커밋하지 않은 변경이 있으면 멈춘다. 화면은 `web/index.html`을 브라우저로 열면 된다. 조건을 바꿔 보고 1000건을 한 건씩 볼 수 있다.
+마지막 명령은 `results/posthoc_다시/`에 새로 쓰고, 커밋하지 않은 변경이 있으면 멈춘다. 같은 컴퓨터에 새로 복제해 돌렸더니 저장된 사후 결과와 모든 예측이 같았다.
+
+화면은 `web/index.html`을 브라우저로 열면 된다. 조건을 바꿔 보고 1000건을 한 건씩 볼 수 있다.
 
 ## 자료와 라이선스
 
