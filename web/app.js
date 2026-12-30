@@ -18,12 +18,13 @@ const speed = (re) => (re * NU).toFixed(1);
 const range = (name, limits) => name === "ln_re"
   ? [Math.ceil(10 * NU * Math.exp(limits[name][0])), Math.floor(10 * NU * Math.exp(limits[name][1]))].map((v) => (v / 10).toFixed(1))
   : AbstainModel.rangeText(name, limits[name]).split("~");
+const J_NAME = "앞전 하중 지수<small>이상 받음각과의 차이÷두께</small>";
 
-// 보류 사유를 이름, 값, 예측 제공 범위로 적는다
-function reasonTable(got, limits, re, cd) {
-  const list = got.out.map(({ name, value }) => [NAME[name][0], (name === "ln_re" ? speed(re) : value) + NAME[name][1], range(name, limits).join("~") + NAME[name][1]]);
+// 보류 사유를 이름, 값, 예측 제공 범위로 적는다. knobs 는 첫 화면에서 손잡이와 같은 자릿수로 적은 값과 범위다
+function reasonTable(got, limits, re, cd, knobs) {
+  const list = got.out.map(({ name, value }) => [NAME[name][0], ...(knobs ? knobs(name) : [(name === "ln_re" ? speed(re) : value) + NAME[name][1], range(name, limits).join("~") + NAME[name][1]])]);
   const digits = got.j.toFixed(2) === limits.j.toFixed(2) ? 4 : 2; // 임계값을 살짝 넘으면 두 자리로는 같아 보인다
-  if (got.heavy) list.push(["앞전 하중 지수", got.j.toFixed(digits), `${limits.j.toFixed(digits)} 이하`]);
+  if (got.heavy) list.push([J_NAME, got.j.toFixed(digits), `${limits.j.toFixed(digits)} 이하`]);
   if (got.low) list.push(["예측 항력계수", cd.toFixed(5), `${got.floor.toFixed(5)} 이상`]);
   return `<table>${table(["보류 사유", "값", "예측 제공 범위"], list)}</table>`;
 }
@@ -31,7 +32,12 @@ function reasonTable(got, limits, re, cd) {
 /* 첫 화면. 1,000건 전체를 학습한 모델을 쓴다 */
 const INPUTS = ["t", "m", "p", "alpha", "re"]; // 두께 %, 캠버 %, 캠버 위치 10%, 받음각 도, 레이놀즈수 백만
 const EXAMPLES = { plain: [12, 2, 4, 4, 4], steep: [12, 2, 4, 12, 4], thin: [6, 2, 4, 6, 4], slow: [12, 2, 4, 4, 1.5] };
-const J_END = 3; // 앞전 하중 지수 눈금의 끝
+// 손잡이의 자릿수로 적은 예측 제공 범위. 실제 범위보다 넓어 보이지 않게 안쪽으로 자른다
+const GRAIN = { t: [100, 1, 0], camber: [100, 1, 0], camber_x: [100, 10, 0], alpha: [1, 0.1, 1], ln_re: [NU, 1, 0] }; // 배율, 눈금, 소수 자리
+const ends = (name) => limits[name].map((v, i) => {
+  const [scale, grain, digits] = GRAIN[name];
+  return ((i ? Math.floor : Math.ceil)((name === "ln_re" ? Math.exp(v) : v) * scale / grain - (i ? -1e-9 : 1e-9)) * grain).toFixed(digits);
+});
 const read = () => INPUTS.map((id) => Number($(id).value));
 const field = (name) => document.querySelector(`[data-name=${name}]`);
 
@@ -51,7 +57,7 @@ function drawAirfoil(t, m, p, alpha, re, got) {
   const points = AbstainModel.outline(m, p, t).map(at);
   const heights = (from, to) => points.filter(([x]) => x > from && x < to).map(([, y]) => y); // 글자가 익형에 걸리지 않게 그 구간의 위아래 끝을 잰다
 
-  let out = `<text x="${narrow ? 12 : 18}" y="${narrow ? 24 : 30}" class="strong">NACA ${m}${m ? p : 0}${String(t).padStart(2, "0")}</text>`;
+  let out = `<text x="${narrow ? 12 : 18}" y="${narrow ? 24 : 30}" class="strong">익형 번호 NACA ${m}${m ? p : 0}${String(t).padStart(2, "0")}</text>`;
   const left = narrow ? 12 : 18, flow = re * 1e6 * NU / 125 * 0.15 * w; // 흐름 화살표의 길이는 유속에 비례한다
   for (const f of [0.27, 0.41, 0.55, 0.69, 0.83]) out += arrow("flow", left, f * h, flow, 0, 8);
   out += `<text x="${left}" y="${h - 12}">유속 ${Math.round(re * 1e6 * NU)} m/s</text>`;
@@ -66,7 +72,7 @@ function drawAirfoil(t, m, p, alpha, re, got) {
   if (!got.stop) {
     const { lift, drag } = AbstainModel.arrows(got.cl, got.cd, (oy - 34) / 1.85), head = narrow ? 11 : 14; // 가장 큰 양력계수 1.8 이 그림 안에 든다
     const label = Math.min(...heights(ox + 10, ox + 110)) - (narrow ? 12 : 16);
-    out += `<path class="leader" d="M${ox + drag - 3} ${oy - 4}V${label + 5}"/><text x="${ox + 14}" y="${label}">항력(${DRAG_SCALE}배)</text>`;
+    out += `<path class="leader" d="M${ox + drag - 3} ${oy - 4}V${label + 5}"/><text x="${ox + 14}" y="${label}">항력(${DRAG_SCALE}배 확대)</text>`;
     out += arrow("force", ox, oy, drag, 0, head);
     if (Math.abs(lift) > 2) {
       const edge = heights(ox - 60, ox), y = lift > 0 ? Math.min(oy - lift + 12, Math.min(...edge) - 8) : Math.max(oy - lift, Math.max(...edge) + 20);
@@ -75,26 +81,26 @@ function drawAirfoil(t, m, p, alpha, re, got) {
     out += `<circle class="force-head" cx="${ox}" cy="${oy}" r="${narrow ? 3.5 : 4.5}"/>`;
   }
   svg.innerHTML = out;
-  svg.setAttribute("aria-label", `NACA ${m}${m ? p : 0}${String(t).padStart(2, "0")}, 받음각 ${alpha.toFixed(1)}도, ${got.stop ? "정밀 해석 필요" : `양력계수 ${got.cl.toFixed(3)}, 항력계수 ${got.cd.toFixed(5)}`}`);
+  svg.setAttribute("aria-label", `NACA ${m}${m ? p : 0}${String(t).padStart(2, "0")}, 받음각 ${alpha.toFixed(1)}도, ${got.stop ? "예측 보류" : `양력계수 ${got.cl.toFixed(3)}, 항력계수 ${got.cd.toFixed(5)}`}`);
 }
 
 function update() {
   const [t, m, p, alpha, re] = read(), got = AbstainModel.judge(model, m, p, t, alpha, re * 1e6);
-  const shown = { t: `${t}%`, camber: `${m}%`, camber_x: `${p * 10}%`, alpha: `${alpha.toFixed(1)}도`, ln_re: `${Math.round(re * 1e6 * NU)} m/s`, j: got.j.toFixed(2) };
+  const shown = { t: `${t}%`, camber: `${m}%`, camber_x: `${p * 10}%`, alpha: `${alpha.toFixed(1)}도`, ln_re: `${Math.round(re * 1e6 * NU)} m/s` };
   for (const [name, text] of Object.entries(shown)) {
-    const box = field(name), out = name === "j" ? got.heavy : got.out.some((o) => o.name === name);
+    const box = field(name), out = got.out.some((o) => o.name === name);
     box.classList.toggle("out", out);
     box.querySelector("output").textContent = text;
-    box.querySelector("input")?.setAttribute("aria-valuetext", text + (out ? ", 예측 제공 범위 밖" : ""));
+    box.querySelector("input").setAttribute("aria-valuetext", text + (out ? ", 예측 제공 범위 밖" : ""));
   }
   field("camber_x").classList.toggle("unused", m === 0); // 캠버가 0이면 위치가 정해지지 않는다
-  field("j").style.setProperty("--at", Math.min(1, got.j / J_END));
 
-  const state = got.stop ? "정밀 해석 필요" : "예측 제공";
+  const state = got.stop ? "예측 보류" : "예측 제공";
   if ($("state").textContent !== state) $("state").textContent = state;
   $("signal").classList.toggle("hold", got.stop);
-  $("result").innerHTML = got.stop ? reasonTable(got, limits, re * 1e6, got.cd)
-    : `<dl><div><dt>양력계수</dt><dd>${got.cl.toFixed(3)}</dd></div><div><dt>항력계수</dt><dd>${got.cd.toFixed(5)}</dd></div></dl>`;
+  $("result").innerHTML = got.stop ? reasonTable(got, limits, re * 1e6, got.cd, (name) => [shown[name], ends(name).join("~") + NAME[name][1]])
+    : `<dl><div><dt>양력계수</dt><dd>${got.cl.toFixed(3)}</dd></div><div><dt>항력계수</dt><dd>${got.cd.toFixed(5)}</dd></div>` +
+      `<div class="index"><dt>${J_NAME}</dt><dd>${got.j.toFixed(2)}<small>${limits.j.toFixed(2)} 이하</small></dd></div></dl>`;
   drawAirfoil(t, m, p, alpha, re, got);
 
   const now = [t, m, p, alpha, re].join();
@@ -102,13 +108,11 @@ function update() {
 }
 
 // 손잡이 아래의 띠와 눈금
-for (const [name, id, unit] of [["t", "t", 0.01], ["camber", "m", 0.01], ["camber_x", "p", 0.1], ["alpha", "alpha", 1], ["ln_re", "re", 1e6]]) {
-  const { min, max } = $(id), ends = limits[name].map((v) => ((name === "ln_re" ? Math.exp(v) : v) / unit - min) / (max - min));
-  field(name).style.cssText = `--from:${Math.max(0, ends[0])};--to:${ends[1]}`;
-  field(name).insertAdjacentHTML("beforeend", `<small>${range(name, limits).map((v) => `<span>${v}</span>`).join("")}</small>`);
+for (const [name, id, unit] of [["t", "t", 1], ["camber", "m", 1], ["camber_x", "p", 10], ["alpha", "alpha", 1], ["ln_re", "re", 1e6 * NU]]) {
+  const { min, max } = $(id), at = ends(name).map((v) => (v / unit - min) / (max - min));
+  field(name).style.cssText = `--from:${at[0]};--to:${at[1]}`;
+  field(name).insertAdjacentHTML("beforeend", `<small>${ends(name).map((v) => `<span>${v}${NAME[name][1]}</span>`).join("")}</small>`);
 }
-field("j").style.cssText = `--from:0;--to:${limits.j / J_END}`;
-field("j").insertAdjacentHTML("beforeend", `<small><span>0</span><span>${limits.j.toFixed(2)}</span></small>`);
 
 let moving = 0;
 function moveTo(goal) { // 예시를 누르면 손잡이와 익형이 바뀌는 과정을 잠깐 보여 준다
@@ -143,10 +147,11 @@ $("ledger").innerHTML = "<caption>예측 제공과 보류에 따른 조건 수</
   ["예측 보류", cell("wasted", "wasted"), cell("saved", "saved"), sum("wasted", "saved")],
   ["합계", sum("answered_ok", "wasted"), sum("missed", "saved"), sum("answered_ok", "wasted", "missed", "saved")],
 ]);
-$("rates").innerHTML = "<caption>허용 오차 초과율과 판정(기준 5%)</caption>" + table(["구분", "초과/전체", "초과율", "95% 신뢰 상한", "판정"],
+$("tested").innerHTML = `<div><dt>1,000건 시험의 허용 오차 초과</dt><dd>${sum("missed", "saved")}건</dd></div><div><dt>그중 사전 차단(예측 보류)</dt><dd>${count(book.saved)}건</dd></div><div><dt>그중 미검출(예측 제공)</dt><dd>${count(book.missed)}건</dd></div>`;
+$("rates").innerHTML = "<caption>실패율과 판정(신뢰 상한 5% 이하이면 충족)</caption>" + table(["구분", "오류/전체", "실패율", "95% 신뢰 상한", "판정"],
   [["전체 조건", facts.answer_all], ["예측 제공 조건", facts.answered], ["모델 선택에 쓰지 않은 조건", facts.fresh]]
     .map(([name, r]) => [name, `${r.failures}/${count(r.n)}`, percent(r.rate), percent(r.high), VERDICT[r.verdict]])) +
-  "<tfoot><tr><td colspan=\"5\">허용 오차 항력계수 5%, 양력계수 0.03</td></tr></tfoot>";
+  "<tfoot><tr><td colspan=\"5\">실패율은 허용 오차(항력계수 5%, 양력계수 0.03)를 벗어난 비율<br>판단 보류는 신뢰 하한 5% 이하, 상한 5% 초과</td></tr></tfoot>";
 $("rerun").textContent = `재실험 결과이며, 1차 실험에서는 항력 모델의 학습이 실패하여 예측을 제공한 ${facts.first.n}건 가운데 ${facts.first.failures}건이 허용 오차를 벗어났다.`;
 $("filter").insertAdjacentHTML("beforeend", [["all", "전체"], ...Object.entries(LABEL)].map(([kind, name]) =>
   `<label><input type="radio" name="show" value="${kind}"><span>${kind === "all" ? "" : mark(kind)}${name} ${count(kind === "all" ? rows.length : rows.filter((c) => c.kind === kind).length)}</span></label>`).join(""));
@@ -193,7 +198,7 @@ function pick(c) {
   const about = [["두께", percent(c.t)], ...(c.camber ? [["캠버", percent(c.camber)], ["캠버 위치", `${(100 * c.camber_x).toFixed(0)}%`]] : []),
     ["받음각", `${c.alpha.toFixed(1)}도`], ["유속", `${speed(c.re)} m/s`], ...(c.stop ? [] : [["앞전 하중 지수", `${c.j.toFixed(2)}(임계값 ${c.j_limit.toFixed(2)})`]])];
   $("detail").innerHTML = `<h3>${mark(c.kind)}${LABEL[c.kind]}</h3>` +
-    `<table>${table(["구분", "양력계수", "항력계수", "항력 오차"], [["RANS 해석", c.cl.toFixed(4), c.cd.toFixed(5), "기준"], line("AI 예측", c.cl_pred, c.cd_pred), line("NeuralFoil", c.nf_cl, c.nf_cd)])}</table>` +
+    `<table>${table(["구분", "양력계수", "항력계수", "항력 오차"], [["정답<small>RANS 유동 해석</small>", c.cl.toFixed(4), c.cd.toFixed(5), "기준"], line("AI 예측", c.cl_pred, c.cd_pred), line("비교 모델<small>NeuralFoil</small>", c.nf_cl, c.nf_cd)])}</table>` +
     `<dl>${about.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join("")}</dl>` + (c.stop ? reasonTable(got, own, c.re, c.cd_pred) : "");
 }
 
@@ -237,7 +242,7 @@ $("prev").addEventListener("click", () => step(-1));
 $("next").addEventListener("click", () => step(1));
 $("filter").addEventListener("change", (e) => show(e.target.value));
 
-$("missed-table").innerHTML = table(["항력 오차(%)", "두께(%)", "받음각(도)", "유속(m/s)", "앞전 하중 지수", "RANS 항력계수", "예측 항력계수", "양력계수 오차"],
+$("missed-table").innerHTML = table(["항력 오차(%)", "두께(%)", "받음각(도)", "유속(m/s)", "앞전 하중 지수", "정답 항력계수", "예측 항력계수", "양력계수 오차"],
   missed.map((c) => [signed(c.error, 1), (100 * c.t).toFixed(1), c.alpha.toFixed(1), speed(c.re), c.j.toFixed(2), c.cd.toFixed(5), c.cd_pred.toFixed(5), signed(c.cl_pred - c.cl, 4)]));
 
 update();

@@ -41,12 +41,13 @@ def at(time):
 def shoot_screen(chromium):
     page = chromium.new_page(viewport={"width": 1180, "height": 760}, device_scale_factor=1.5)
     page.goto((ROOT / "web" / "index.html").as_uri())
-    page.screenshot(path=DOCS / "화면.png", clip={"x": 0, "y": 0, "width": 1180, "height": 648})
+    page.screenshot(path=DOCS / "화면.png", clip={"x": 0, "y": 0, "width": 1180, "height": 678})
     page.close()
 
-    clip = {"x": 14, "y": 96, "width": 1072, "height": 544}
-    page = chromium.new_page(viewport={"width": 1100, "height": 760}, device_scale_factor=WIDTH / clip["width"])
+    page = chromium.new_page(viewport={"width": 1100, "height": 760}, device_scale_factor=WIDTH / 1072)
     page.goto((ROOT / "web" / "index.html").as_uri())
+    box = page.locator(".bench").bounding_box()
+    clip = {"x": box["x"] - 14, "y": box["y"] - 14, "width": box["width"] + 28, "height": box["height"] + 28}
     with tempfile.TemporaryDirectory() as tmp:
         for i in range(int(SCENES[-1][0] * FPS)):
             page.evaluate(SET, at(i / FPS))

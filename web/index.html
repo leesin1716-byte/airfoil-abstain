@@ -19,14 +19,14 @@
 
 <header>
   <h1>익형 해석 AI는 틀릴 조건을 미리 알 수 있는가</h1>
-  <p>익형(날개 단면)의 모양과 받음각을 바꾸면 AI가 양력과 항력을 예측하고, 크게 틀릴 수 있는 조건에서는 예측을 보류한다.</p>
+  <p>익형(날개 단면)의 모양과 받음각을 바꾸면 AI가 양력과 항력을 예측하며, 크게 틀릴 수 있는 조건은 예측을 보류하고 정밀 해석이 필요한 조건으로 표시한다.</p>
 </header>
 
 <main>
 <section class="bench" aria-label="익형 조건과 예측">
   <svg id="airfoil" role="img"></svg>
 
-  <div class="signal" id="signal" aria-hidden="true"><p><i></i>예측 제공</p><p><i></i>정밀 해석 필요</p></div>
+  <div class="signal" id="signal" aria-hidden="true"><p><i></i>예측 제공</p><p><i></i>예측 보류</p></div>
   <p class="sr-only" id="state" role="status"></p>
 
   <form id="controls" autocomplete="off">
@@ -35,10 +35,12 @@
     <div class="field" data-name="camber_x"><label for="p">캠버 위치</label><output for="p"></output><input type="range" id="p" min="1" max="9" step="1" value="4"></div>
     <div class="field" data-name="alpha"><label for="alpha">받음각</label><output for="alpha"></output><input type="range" id="alpha" min="-8" max="18" step="0.1" value="4"></div>
     <div class="field" data-name="ln_re"><label for="re">유속</label><output for="re"></output><input type="range" id="re" min="1" max="8" step="0.1" value="4"></div>
-    <div class="field" data-name="j"><span>앞전 하중 지수</span><output id="j"></output><div class="gauge" aria-hidden="true"><i></i></div></div>
   </form>
 
-  <div id="result"></div>
+  <div class="side">
+    <div id="result"></div>
+    <dl id="tested"></dl>
+  </div>
 
   <div class="examples" role="group" aria-label="예시 조건">
     <button type="button" data-example="plain">기본 익형</button>
@@ -62,9 +64,9 @@
   <fieldset class="filter" id="filter"><legend class="sr-only">표시할 조건</legend></fieldset>
   <div class="cases">
     <div class="plot">
-      <p class="axis-y">항력 예측 오차(%, 비선형 눈금) <span class="legend pale"><i></i>허용 오차 ±5%</span></p>
-      <svg id="scatter" tabindex="0" role="group" aria-label="1,000건 산점도. 가로축은 RANS 해석의 항력계수, 세로축은 항력 예측 오차"></svg>
-      <p class="axis-x">RANS 해석의 항력계수</p>
+      <p class="axis-y">항력 예측 오차(%) <span class="legend pale"><i></i>허용 오차 ±5%</span></p>
+      <svg id="scatter" tabindex="0" role="group" aria-label="1,000건 산점도. 가로축은 정답 항력계수, 세로축은 항력 예측 오차"></svg>
+      <p class="axis-x">정답 항력계수</p>
     </div>
     <article>
       <div class="step"><button type="button" id="prev">이전</button><span id="position"></span><button type="button" id="next">다음</button></div>
@@ -81,7 +83,8 @@
 <footer>
   <dl>
     <div><dt>자료</dt><dd lang="en">Contains information from <a href="https://airfrans.readthedocs.io/en/latest/">AirfRANS</a>, which is made available here under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL)</a>.</dd></div>
-    <div><dt>정답과 비교값</dt><dd>AirfRANS의 2차원 정상 RANS(k-ω SST) 해석값, <a href="https://github.com/peterdsharpe/NeuralFoil">NeuralFoil</a> 0.4.10 계산값</dd></div>
+    <div><dt>정답</dt><dd>AirfRANS의 2차원 정상 RANS(k-ω SST) 유동 해석값</dd></div>
+    <div><dt>비교 모델</dt><dd>XFOIL 해석을 학습한 공개 모델 <a href="https://github.com/peterdsharpe/NeuralFoil">NeuralFoil</a> 0.4.10</dd></div>
     <div><dt>이용 조건</dt><dd>화면에 실린 모델과 1,000건 자료 ODbL 1.0, 코드 MIT</dd></div>
     <div><dt>실험 구분</dt><dd id="rerun"></dd></div>
     <div><dt>보고서</dt><dd><a href="https://github.com/leesin1716-byte/airfoil-abstain/blob/main/docs/%EB%B3%B4%EA%B3%A0%EC%84%9C.pdf">결과보고서(PDF)</a>, <a href="https://github.com/leesin1716-byte/airfoil-abstain">저장소</a></dd></div>
