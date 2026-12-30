@@ -1,0 +1,17 @@
+{
+ "commit": "1a7d8b59abdd10ec61b69cb0dd77f66c2889d31a",
+ "sha256": {
+  "frozen": "ddbf192f570d9cf380c583b7e0c35fb888c1bf755d424bb42365856d3e50b55a",
+  "coefficients": "30c9ceffdb4bbfcf385014cf152821dfdd37856a9922bd918845a4d8a9f5f3ef",
+  "manifest": "3d1320005bcf3d94df80df2bf8338dd6ce6d394c6beafa14849b4ce1de7def13"
+ },
+ "versions": {
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.1",
+  "pandas": "3.1.2"
+ },
+ "python": "3.11.9",
+ "finished": "2026-12-30T09:57:41",
+ "posthoc": null
+}
