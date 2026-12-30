@@ -21,6 +21,15 @@ def _ridge():
     return RidgeCV(alphas=np.logspace(-6, 3, 19))  # 벌점은 학습 몫 안의 하나 빼기 오차로 고른다
 
 
+def _fit_gp(start, x, y):
+    kernel = ConstantKernel(start["amplitude"], (1e-3, 1e4)) * Matern(
+        start["lengths"], (1e-2, 1e4), nu=2.5
+    ) + WhiteKernel(start["noise"], (1e-6, 1e1))
+    with warnings.catch_warnings():  # 범위 끝에 닿는 것은 정상이다. 범위를 더 넓히면 역행렬이 불안정해진다
+        warnings.filterwarnings("ignore", message=".*is close to the specified (upper|lower) bound")
+        return GaussianProcessRegressor(kernel).fit(x, y)
+
+
 class TrendGP:
     """1차 릿지 추세를 뺀 나머지를 가우시안 과정으로 맞힌다. 멀리 가면 추세로 돌아간다."""
 
@@ -31,12 +40,10 @@ class TrendGP:
         self.trend_ = make_pipeline(StandardScaler(), _ridge()).fit(x, y)
         rest = np.asarray(y) - self.trend_.predict(x)
         self.scale_ = rest.std()
-        kernel = ConstantKernel(self.init["amplitude"], (1e-3, 1e4)) * Matern(
-            self.init["lengths"], (1e-2, 1e4), nu=2.5
-        ) + WhiteKernel(self.init["noise"], (1e-6, 1e1))
-        with warnings.catch_warnings():  # 범위 끝에 닿는 것은 정상이다. 범위를 더 넓히면 역행렬이 불안정해진다
-            warnings.filterwarnings("ignore", message=".*is close to the specified (upper|lower) bound")
-            self.gp_ = GaussianProcessRegressor(kernel).fit(self.trend_[0].transform(x), rest / self.scale_)
+        x, rest = self.trend_[0].transform(x), rest / self.scale_
+        starts = [self.init] if self.init == _START else [self.init, _START]
+        # 한 시작점만 쓰면 튀는 건이 섞일 때 전부 잡음으로 보는 곳에서 멈춘다. 학습 우도가 높은 쪽을 쓴다(사후 수정)
+        self.gp_ = max((_fit_gp(s, x, rest) for s in starts), key=lambda g: g.log_marginal_likelihood_value_)
         return self
 
     def predict(self, x, return_std=False):

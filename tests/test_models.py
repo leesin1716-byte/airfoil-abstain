@@ -69,3 +69,15 @@ def test_nonfinite_rows_give_nan(table):
     x.loc[x.index[1], "alpha"] = np.nan
     pred = model.predict(x)
     assert pred["cd"].isna().tolist() == [False, True, False]
+
+
+def test_m2_escapes_all_noise_fit():
+    """매끈한 값에 튀는 건 둘이 섞이고 시작점이 잡음 하한에 붙어 있어도 전부 잡음으로 보는 맞춤에 머물지 않는다."""
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=(150, 7))
+    y = np.sin(x[:, 0]) + 0.3 * x[:, 1] ** 2
+    y[[3, 40]] += 1.5
+    start = {"amplitude": 1e4, "lengths": [13, 411, 13, 50, 2754, 81, 90], "noise": 1e-6}
+    gp = models.TrendGP(start).fit(x, y).gp_
+    all_noise = -0.5 * len(y) * (1 + np.log(2 * np.pi))
+    assert gp.log_marginal_likelihood_value_ > all_noise + 50
