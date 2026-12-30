@@ -1,0 +1,15 @@
+# python -m abstain 이 PYTHONPATH 없이 돌게 하는 설치 설정. 저장소의 config 와 data 를 읽으므로 pip install -e . 로 설치한다
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "airfoil-abstain"
+version = "0.1.0"
+description = "모르면 멈추는 익형 해석 AI"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["numpy", "scipy", "scikit-learn", "pandas"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
