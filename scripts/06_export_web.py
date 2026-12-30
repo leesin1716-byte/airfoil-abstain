@@ -40,11 +40,15 @@ def fit_model():
 
 
 def cases():
-    """사후 결과의 주 시험 1000건. 열 이름과 줄 목록으로 줄여 쓴다."""
+    """사후 결과의 주 시험 1000건. 열 이름과 줄 목록으로 줄여 쓴다. 이유 문장만 지금의 rule.py 로 다시 만든다."""
     df = pd.read_csv(POSTHOC / "predictions.csv")
     df = df[df["layer"] == "main"].reset_index(drop=True)
-    df = df.assign(name=df["name"].str.removeprefix("airFoil2D_SST_"), re=np.exp(df["ln_re"]), fail=judge.failed(df),
-                   reason=df["reason"].fillna(""))
+    table = splits.load_table()
+    for _, part in df.groupby("fold"):
+        got = rule.decide(part, part["cd_pred"], rule.fit_limits(table[~table["name"].isin(part["name"])]))
+        assert (got["stop"] == part["stop"]).all()
+        df.loc[part.index, "reason"] = got["reason"]
+    df = df.assign(name=df["name"].str.removeprefix("airFoil2D_SST_"), re=np.exp(df["ln_re"]), fail=judge.failed(df))
     for c in df[COLUMNS].select_dtypes("float"):
         df[c] = [float(f"{v:.7g}") for v in df[c]]
     return {"columns": COLUMNS, "rows": df[COLUMNS].values.tolist()}
@@ -53,9 +57,13 @@ def cases():
 def facts():
     """화면 위쪽 글에 넣는 숫자. 모두 결과 파일에서 읽는다."""
     first, post = (json.loads((p / "report.json").read_text(encoding="utf-8")) for p in (FIRST, POSTHOC))
-    row = post["main"]["rows"]["all"]
+    row, fresh, first_book = post["main"]["rows"]["all"], post["main"]["rows"]["outside_dev"], first["main"]["rows"]["all"]["ledger"]
+    pair = post["main"]["j_against_alpha"]["without_target"]
     median = {k: r["main"]["rows"]["all"]["accuracy"][FROZEN["main_model"]]["cd_rel_median"] for k, r in (("first", first), ("post", post))}
     return {"n": row["n"], **row["ledger"], "failures": row["answer_all"]["failures"], "failure_high": row["answer_all"]["high"],
+            "fresh_n": fresh["n"], "fresh_high": fresh["answer_all"]["high"], "target_n": row["n"] - post["main"]["rows"]["without_target"]["n"],
+            "only_j": pair["only_j"], "only_alpha": pair["only_alpha"],
+            "missed_first": first_book["missed"], "answered_first": first_book["missed"] + first_book["answered_ok"],
             "cd_median_first": median["first"], "cd_median_post": median["post"], "verdicts": post["verdicts"]}
 
 

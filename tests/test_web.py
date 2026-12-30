@@ -87,6 +87,7 @@ def test_page_cases_match_results(page):
     for c in ("alpha", "t", "cl", "cd", "cl_pred", "cd_pred", "nf_cl", "nf_cd", "j", "j_limit"):
         np.testing.assert_allclose(got[c], df[c], rtol=1e-6)
     assert (got["fail"] == judge.failed(df)).all() and (got["stop"] == df["stop"]).all()
+    assert (got["reason"] != "").tolist() == df["stop"].tolist()
     book = judge.ledger(df["stop"], judge.failed(df))
     assert {k: page["facts"][k] for k in book} == book and page["facts"]["n"] == 1000
 

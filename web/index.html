@@ -29,9 +29,9 @@
   </dl>
   <p class="basis">항력이 5% 넘게 벗어나거나 양력계수가 0.03 넘게 벗어나면 틀림으로 센다.</p>
   <ul class="notes">
-    <li><b>평균 실패율만 보면 멈출 필요는 없었다.</b> 전부 답해도 틀린 건은 <span data-fact="failures"></span>건이고, 실패율의 참고 상한 <span data-fact="failure_high"></span>&#8288;는 미리 정한 5% 안이다.</li>
-    <li><b>받음각만 보는 한 줄 규칙보다 낫다고 확인하지 못했다.</b> 무작위로 멈추는 것보다는 나았다.</li>
-    <li><b>이 숫자는 사후 결과다.</b> 첫 실행은 항력 모델의 맞춤이 실패해 중앙 오차가 <span data-fact="cd_median_first"></span>&#8288;였다. 그 오차를 보고 원인을 찾아 고친 뒤 <span data-fact="cd_median_post"></span>&#8288;가 됐다. 규칙과 기준은 그대로이고, 첫 결과도 저장소에 있다.</li>
+    <li><b>평균 실패율만 보면 멈출 필요는 없었다.</b> 전부 답해도 틀린 건은 <span data-fact="failures"></span>건이고, 실패율의 참고 상한 <span data-fact="failure_high"></span>&#8288;는 미리 정한 5% 안이다. 다만 모델 고르기에 안 쓴 <span data-fact="fresh_n"></span>건만 보면 참고 상한이 <span data-fact="fresh_high"></span>&#8288;라 판단을 미룬다.</li>
+    <li><b>앞전 하중 J가 받음각만 보는 한 줄 규칙보다 낫다고 확인하지 못했다.</b> 선행 연구를 보고 미리 겨냥한 <span data-fact="target_n"></span>건을 빼면, 한쪽만 잡은 실패가 J <span data-fact="only_j"></span>건 대 받음각 <span data-fact="only_alpha"></span>건뿐이다. 규칙 전체는 무작위로 멈추는 것보다 나았다.</li>
+    <li><b>이 숫자는 사후 결과다.</b> 첫 실행은 항력 모델의 맞춤이 실패해 답한 <span data-fact="answered_first"></span>건 중 <span data-fact="missed_first"></span>건을 틀렸고, 항력의 중앙 오차가 <span data-fact="cd_median_first"></span>&#8288;였다. 그 오차를 보고 원인을 찾아 고친 뒤 <span data-fact="cd_median_post"></span>&#8288;가 됐다. 규칙과 기준은 그대로이고, 첫 결과도 저장소의 docs/결과.md 에 함께 실었다.</li>
   </ul>
 </header>
 
@@ -49,6 +49,7 @@
     <div class="tunnel"><svg id="airfoil" role="img" aria-labelledby="airfoil-text"></svg><p id="airfoil-text"></p></div>
 
     <form id="controls" autocomplete="off">
+      <p class="mini" aria-hidden="true"><b id="mini-state"></b><span id="mini-value"></span></p>
       <div class="field"><label for="t">두께</label><output for="t" id="t-out"></output><input type="range" id="t" min="4" max="24" step="1" value="12"><small id="t-range"></small></div>
       <div class="field"><label for="m">최대 캠버</label><output for="m" id="m-out"></output><input type="range" id="m" min="0" max="9" step="1" value="2"><small id="m-range"></small></div>
       <div class="field"><label for="p">캠버 위치</label><output for="p" id="p-out"></output><input type="range" id="p" min="1" max="9" step="1" value="4"><small id="p-range"></small></div>
@@ -70,7 +71,7 @@
         <p><span>앞전 하중 J</span> <b id="j"></b></p>
         <div class="bar" aria-hidden="true"><i id="j-bar"></i><u id="j-limit"></u></div>
         <p class="limit" id="j-limit-text"></p>
-        <p class="hint">받음각이 크거나 익형이 얇을수록 커진다. 문턱을 넘으면 멈춘다.</p>
+        <p class="hint">받음각이 이상 받음각에서 위나 아래로 멀수록, 익형이 얇을수록 커진다. 이상 받음각은 앞전에 흡입 봉우리가 생기지 않는 받음각이고 캠버가 정한다. 문턱을 넘으면 멈춘다.</p>
       </div>
       <p class="hint">1000건 전부로 맞춘 모델이다. 명령줄에서도 같은 값이 나온다.</p>
       <code id="command"></code>
@@ -93,7 +94,7 @@
       <p class="axis-y">항력 예측 오차 %. 회색 띠는 ±5% 안이다</p>
       <svg id="scatter" tabindex="0" role="group" aria-label="1000건 산점도. 가로는 정답 항력계수, 세로는 예측 오차. 왼쪽과 오른쪽 화살표 키로 옆 건으로 옮긴다."></svg>
       <p class="axis-x">정답 항력계수 CD</p>
-      <p class="hint">점을 누르거나 화살표 키로 고른다. 채운 표시는 답함, 빈 표시는 멈춤, 마름모는 틀린 건이다. 세로 눈금은 작은 오차가 보이도록 가운데를 넓혔다.</p>
+      <p class="hint">점을 누르거나 화살표 키로 고른다. 순서는 정답 CD가 작은 순이다. 채운 표시는 답함, 빈 표시는 멈춤, 마름모는 틀린 건이다. 세로 눈금은 작은 오차가 보이도록 가운데를 넓혔다.</p>
     </div>
     <article class="case">
       <div class="step"><button type="button" id="prev">이전 건</button><span id="position"></span><button type="button" id="next">다음 건</button></div>

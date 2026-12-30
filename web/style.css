@@ -20,6 +20,7 @@ p, dl, dd, ul, h1, h2, h3 { margin: 0; padding: 0; }
 b { font-weight: 700; }
 a { color: var(--answer); }
 #scatter:focus, :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+#scatter, input[type=range] { outline-offset: -3px !important; } /* 바깥에 그리면 옆 글자를 덮는다 */
 .hint, small { color: var(--soft); font-size: .84rem; line-height: 1.5; }
 .fill-answer { fill: var(--answer); }
 .line-stop { fill: var(--panel); stroke: var(--stop); stroke-width: 2; }
@@ -41,6 +42,7 @@ section { padding-top: 60px; }
 h2 { font-size: 1.5rem; letter-spacing: -.02em; line-height: 1.35; }
 button { min-height: 44px; padding: 8px 16px; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--panel); color: var(--ink); font: inherit; font-size: .95rem; cursor: pointer; }
 button:hover { background: #e6ead9; }
+button[aria-disabled=true] { border-color: var(--line); background: none; color: var(--soft); cursor: default; }
 button[aria-pressed=true] { background: var(--ink); color: #fff; }
 .examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 18px; }
 .bench { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); grid-template-rows: auto 1fr; background: var(--panel); border-radius: 10px; overflow: hidden; }
@@ -52,11 +54,12 @@ button[aria-pressed=true] { background: var(--ink); color: #fff; }
 .body-stop { fill: url(#hatch); stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 9 6; }
 form { grid-column: 1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px 28px; padding: 22px 24px 26px; }
 .field { grid-column: span 2; display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
-.field:nth-child(n+4) { grid-column: span 3; }
+.field:nth-of-type(n+4) { grid-column: span 3; }
 .field output { font-weight: 700; font-variant-numeric: tabular-nums; }
 .field input, .field small { grid-column: 1 / -1; }
 input[type=range] { width: 100%; height: 32px; margin: 0; accent-color: var(--ink); cursor: pointer; }
 input:disabled { cursor: default; }
+.mini { display: none; }
 .out small { color: var(--stop); font-weight: 700; }
 .out small::after { content: ". 지금은 범위 밖"; }
 .verdict { grid-column: 2; grid-row: 1 / 3; display: flex; flex-direction: column; gap: 14px; align-items: stretch; padding: 24px 28px 28px; border-left: 1px solid var(--line); }
@@ -77,6 +80,7 @@ input:disabled { cursor: default; }
 .bar u { position: absolute; top: -5px; bottom: -5px; width: 3px; margin-left: -1px; background: var(--ink); }
 .limit { width: fit-content; font-size: .84rem; font-variant-numeric: tabular-nums; }
 code { display: block; padding: 10px 12px; border-radius: 6px; background: var(--sheet); font: .8rem/1.5 Consolas, "D2Coding", monospace; overflow-wrap: anywhere; word-break: normal; }
+code span { display: inline-block; }
 
 /* 1000건 */
 .intro { max-width: 46em; margin-top: 8px; }
@@ -129,14 +133,17 @@ footer p { max-width: 62em; }
   section { padding-top: 48px; }
   .ledger { grid-template-columns: 1fr 1fr; }
   .bench, .cases { grid-template-columns: minmax(0, 1fr); margin-inline: -18px; border-radius: 0; }
-  .bench { grid-template-rows: none; }
+  .bench { grid-template-rows: none; overflow: visible; }
   .verdict { grid-column: 1; grid-row: 2; padding: 20px 18px 24px; border: 0; border-bottom: 1px solid var(--line); }
   .reason { min-height: 0; }
   .tunnel svg { height: 180px; }
   .tunnel p { padding-inline: 18px; }
   form { grid-template-columns: 1fr; padding-inline: 18px; }
-  .field, .field:nth-child(n+4) { grid-column: 1; }
-  input[type=range] { height: 40px; }
+  .field, .field:nth-of-type(n+4) { grid-column: 1; }
+  .mini { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; margin: 0 -18px; padding: 8px 18px; border-block: 1px solid var(--line); background: var(--panel); font-variant-numeric: tabular-nums; }
+  .mini b { padding: 1px 12px; border: 2px solid var(--answer); border-radius: 5px; background: var(--answer); color: #fff; }
+  .mini.is-stop b { border-style: dashed; border-color: var(--stop); background: none; color: var(--stop); }
+  input[type=range] { height: 40px; scroll-margin-top: 80px; }
   .plot { padding-inline: 12px; }
   .plot > svg { height: 380px; }
   .case { padding-inline: 18px; border: 0; border-top: 1px solid var(--line); }

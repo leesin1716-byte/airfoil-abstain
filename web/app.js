@@ -13,6 +13,7 @@ const text = {
   answered: facts.answered_ok + facts.missed,
   stopped: facts.saved + facts.wasted,
   failure_high: (100 * facts.failure_high).toFixed(1) + "%",
+  fresh_high: (100 * facts.fresh_high).toFixed(1) + "%",
   cd_median_first: (100 * facts.cd_median_first).toFixed(1) + "%",
   cd_median_post: (100 * facts.cd_median_post).toFixed(2) + "%",
 };
@@ -77,7 +78,10 @@ function update() {
   $("j").textContent = got.j.toFixed(2) + (got.j > limits.j ? ", 문턱을 넘음" : "");
   $("j-bar").style.width = `${Math.min(100, 100 * got.j / GAUGE)}%`;
   $("j-bar").parentElement.classList.toggle("over", got.j > limits.j);
-  $("command").textContent = `python -m abstain predict --naca ${naca} --alpha ${alpha} --re ${re}e6`;
+  $("command").innerHTML = ["python -m abstain predict", `--naca ${naca}`, `--alpha ${alpha}`, `--re ${re}e6`].map((s) => `<span>${s}</span>`).join(" ");
+  $("mini-state").parentElement.classList.toggle("is-stop", got.stop);
+  $("mini-state").textContent = got.stop ? "멈춤" : "답함";
+  $("mini-value").textContent = hidden ? `J ${got.j.toFixed(2)}, CD 숨김` : `J ${got.j.toFixed(2)}, CD ${got.cd.toFixed(5)}`;
   $("airfoil-text").textContent = `NACA ${naca}, 받음각 ${alpha.toFixed(1)}도, Re ${re.toFixed(1)}백만`;
   drawAirfoil(m, p, t, alpha, got.stop);
 
@@ -87,13 +91,8 @@ function update() {
   });
 }
 
-// 범위 안쪽으로 자른다. 반올림하면 최대 캠버 6.998%가 7%로 보여, 7%에서 멈추는 까닭을 알 수 없다
-const range = ([a, b], scale, unit) => `학습 범위 ${Math.ceil(a * scale * 100) / 100}~${Math.floor(b * scale * 100) / 100}${unit}`;
-$("t-range").textContent = range(limits.t, 100, "%");
-$("m-range").textContent = range(limits.camber, 100, "%");
-$("p-range").textContent = range(limits.camber_x, 100, "%");
-$("alpha-range").textContent = range(limits.alpha, 1, "도");
-$("re-range").textContent = range(limits.ln_re.map(Math.exp), 1e-6, "백만");
+for (const [id, name, unit] of [["t", "t", "%"], ["m", "camber", "%"], ["p", "camber_x", "%"], ["alpha", "alpha", "도"], ["re", "ln_re", "백만"]])
+  $(`${id}-range`).textContent = `학습 범위 ${AbstainModel.rangeText(name, limits[name])}${unit}`;
 $("j-limit").style.left = `${100 * limits.j / GAUGE}%`;
 $("j-limit-text").textContent = `세로선이 문턱 ${limits.j.toFixed(2)}이다. 학습 자료의 80% 지점이다.`;
 
@@ -146,11 +145,11 @@ function pick(c) {
   picked = c;
   movePick();
   $("position").textContent = `${shown.indexOf(c) + 1} / ${shown.length}`;
-  $("prev").disabled = c === shown[0];
-  $("next").disabled = c === shown[shown.length - 1];
+  $("prev").setAttribute("aria-disabled", String(c === shown[0])); // disabled 로 막으면 키보드 초점이 사라진다
+  $("next").setAttribute("aria-disabled", String(c === shown[shown.length - 1]));
   const line = (name, cl, cd, base) => `<tr><th scope="row">${name}</th><td>${cl.toFixed(4)}</td><td>${cd.toFixed(5)}</td>` +
     `<td>${base ? `${signed(100 * (cd / c.cd - 1), 1)}%` : ""}</td></tr>`;
-  const why = c.stop ? c.reason : `앞전 하중 J ${c.j.toFixed(2)}는 문턱 ${c.j_limit.toFixed(2)} 아래이고 학습 범위 안이라 답했다.`;
+  const why = c.stop ? c.reason : `앞전 하중 J(${c.j.toFixed(2)})가 문턱(${c.j_limit.toFixed(2)})을 넘지 않고 학습 범위 안이라 답했다.`;
   $("detail").innerHTML = `<h3>${use(c.kind)}${LABEL[c.kind]}</h3>` +
     `<p>두께 ${(100 * c.t).toFixed(1)}%, ${c.camber ? `최대 캠버 ${(100 * c.camber).toFixed(1)}%(앞에서 ${(100 * c.camber_x).toFixed(0)}%)` : "캠버 없음"}, 받음각 ${c.alpha.toFixed(1)}도, Re ${(c.re / 1e6).toFixed(2)}백만</p>` +
     '<table><thead><tr><th scope="col">값</th><th scope="col">CL</th><th scope="col">CD</th><th scope="col">CD 차이</th></tr></thead><tbody>' +
