@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<!-- 익형 조건을 움직여 답함·멈춤을 보고, 1000건의 교차검증 결과를 한 건씩 눌러 보는 화면 -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모르면 멈추는 익형 해석 AI</title>
+<meta name="description" content="익형의 양력과 항력을 예측하되, 크게 틀릴 것 같으면 답하지 않고 멈추는 모델의 결과와 시연">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 9C2 4 8 4 15 9 9 11 2 12 1 9z' fill='%2320301f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="m-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" class="fill-answer"/></symbol>
+  <symbol id="m-missed" viewBox="0 0 16 16"><path d="M8 1 15 8 8 15 1 8z" class="fill-answer"/></symbol>
+  <symbol id="m-saved" viewBox="0 0 16 16"><path d="M8 2 14 8 8 14 2 8z" class="line-stop"/></symbol>
+  <symbol id="m-wasted" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" class="line-stop"/></symbol>
+</svg>
+
+<header>
+  <p class="name">모르면 멈추는 익형 해석 AI</p>
+  <h1>크게 틀릴 항력·양력 예측을 정답을 보기 전에 멈출 수 있는가</h1>
+  <p class="lead">익형 해석 <b data-fact="n"></b>건으로 시험한 사후 결과다. 모델은 <b data-fact="answered"></b>건에 답하고 <b data-fact="stopped"></b>건은 멈췄다. 멈춘다는 것은 같은 조건의 RANS 해석을 돌리라는 뜻이다.</p>
+  <dl class="ledger">
+    <div><dt><svg><use href="#m-ok"/></svg>답했고 맞음</dt><dd data-fact="answered_ok"></dd></div>
+    <div><dt><svg><use href="#m-missed"/></svg>답했는데 틀림(놓침)</dt><dd data-fact="missed"></dd></div>
+    <div><dt><svg><use href="#m-saved"/></svg>멈췄고 틀렸을 것(막음)</dt><dd data-fact="saved"></dd></div>
+    <div><dt><svg><use href="#m-wasted"/></svg>멈췄지만 맞았을 것(헛걸음)</dt><dd data-fact="wasted"></dd></div>
+  </dl>
+  <p class="basis">항력이 5% 넘게 벗어나거나 양력계수가 0.03 넘게 벗어나면 틀림으로 센다.</p>
+  <ul class="notes">
+    <li><b>평균 실패율만 보면 멈출 필요는 없었다.</b> 전부 답해도 틀린 건은 <span data-fact="failures"></span>건이고, 실패율의 참고 상한 <span data-fact="failure_high"></span>&#8288;는 미리 정한 5% 안이다.</li>
+    <li><b>받음각만 보는 한 줄 규칙보다 낫다고 확인하지 못했다.</b> 무작위로 멈추는 것보다는 나았다.</li>
+    <li><b>이 숫자는 사후 결과다.</b> 첫 실행은 항력 모델의 맞춤이 실패해 중앙 오차가 <span data-fact="cd_median_first"></span>&#8288;였다. 그 오차를 보고 원인을 찾아 고친 뒤 <span data-fact="cd_median_post"></span>&#8288;가 됐다. 규칙과 기준은 그대로이고, 첫 결과도 저장소에 있다.</li>
+  </ul>
+</header>
+
+<main>
+<section aria-labelledby="try-title">
+  <h2 id="try-title">조건을 바꿔 보기</h2>
+  <div class="examples" role="group" aria-label="예시 조건">
+    <button type="button" data-example="plain">평범한 경우</button>
+    <button type="button" data-example="thin">얇은 익형, 음의 받음각</button>
+    <button type="button" data-example="outside">범위 밖</button>
+    <button type="button" data-example="missed">규칙이 놓친 경우</button>
+  </div>
+
+  <div class="bench">
+    <div class="tunnel"><svg id="airfoil" role="img" aria-labelledby="airfoil-text"></svg><p id="airfoil-text"></p></div>
+
+    <form id="controls" autocomplete="off">
+      <div class="field"><label for="t">두께</label><output for="t" id="t-out"></output><input type="range" id="t" min="4" max="24" step="1" value="12"><small id="t-range"></small></div>
+      <div class="field"><label for="m">최대 캠버</label><output for="m" id="m-out"></output><input type="range" id="m" min="0" max="9" step="1" value="2"><small id="m-range"></small></div>
+      <div class="field"><label for="p">캠버 위치</label><output for="p" id="p-out"></output><input type="range" id="p" min="1" max="9" step="1" value="4"><small id="p-range"></small></div>
+      <div class="field"><label for="alpha">받음각</label><output for="alpha" id="alpha-out"></output><input type="range" id="alpha" min="-8" max="18" step="0.1" value="4"><small id="alpha-range"></small></div>
+      <div class="field"><label for="re">Re</label><output for="re" id="re-out"></output><input type="range" id="re" min="1" max="8" step="0.1" value="4"><small id="re-range"></small></div>
+    </form>
+
+    <div class="verdict" id="verdict">
+      <div aria-live="polite">
+        <p class="state" id="state"></p>
+        <p class="reason" id="reason"></p>
+      </div>
+      <button type="button" id="peek" aria-expanded="false" aria-controls="values">참고값 보기</button>
+      <dl class="values" id="values">
+        <div><dt>양력계수 CL</dt><dd id="cl"></dd></div>
+        <div><dt>항력계수 CD</dt><dd id="cd"></dd></div>
+      </dl>
+      <div class="gauge">
+        <p><span>앞전 하중 J</span> <b id="j"></b></p>
+        <div class="bar" aria-hidden="true"><i id="j-bar"></i><u id="j-limit"></u></div>
+        <p class="limit" id="j-limit-text"></p>
+        <p class="hint">받음각이 크거나 익형이 얇을수록 커진다. 문턱을 넘으면 멈춘다.</p>
+      </div>
+      <p class="hint">1000건 전부로 맞춘 모델이다. 명령줄에서도 같은 값이 나온다.</p>
+      <code id="command"></code>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="cases-title">
+  <h2 id="cases-title">1000건을 한 건씩 보기</h2>
+  <p class="intro">여기 예측은 <b>그 건을 빼고 배운 모델</b>이 낸 사후 결과다. 위 슬라이더의 모델은 이 1000건을 이미 배웠으므로, 놓친 건을 거기 넣으면 맞는 것처럼 보인다. 그래서 둘을 섞지 않는다.</p>
+  <fieldset class="filter" id="filter"><legend>보여 줄 건</legend>
+    <label><input type="radio" name="show" value="all" checked><span>전체</span></label>
+    <label><input type="radio" name="show" value="missed"><span><svg aria-hidden="true"><use href="#m-missed"/></svg>놓침</span></label>
+    <label><input type="radio" name="show" value="saved"><span><svg aria-hidden="true"><use href="#m-saved"/></svg>막음</span></label>
+    <label><input type="radio" name="show" value="wasted"><span><svg aria-hidden="true"><use href="#m-wasted"/></svg>헛걸음</span></label>
+    <label><input type="radio" name="show" value="ok"><span><svg aria-hidden="true"><use href="#m-ok"/></svg>맞음</span></label>
+  </fieldset>
+  <div class="cases">
+    <div class="plot">
+      <p class="axis-y">항력 예측 오차 %. 회색 띠는 ±5% 안이다</p>
+      <svg id="scatter" tabindex="0" role="group" aria-label="1000건 산점도. 가로는 정답 항력계수, 세로는 예측 오차. 왼쪽과 오른쪽 화살표 키로 옆 건으로 옮긴다."></svg>
+      <p class="axis-x">정답 항력계수 CD</p>
+      <p class="hint">점을 누르거나 화살표 키로 고른다. 채운 표시는 답함, 빈 표시는 멈춤, 마름모는 틀린 건이다. 세로 눈금은 작은 오차가 보이도록 가운데를 넓혔다.</p>
+    </div>
+    <article class="case">
+      <div class="step"><button type="button" id="prev">이전 건</button><span id="position"></span><button type="button" id="next">다음 건</button></div>
+      <div id="detail" aria-live="polite"></div>
+    </article>
+  </div>
+  <details>
+    <summary>놓친 <span data-fact="missed"></span>건을 표로 보기</summary>
+    <div class="scroll" tabindex="0" role="region" aria-label="놓친 건 표"><table id="missed-table"></table></div>
+  </details>
+</section>
+</main>
+
+<footer>
+  <p>정답은 실험값이 아니라 AirfRANS의 2차원 정상 RANS(k-ω SST) 해석값이다. 실제 비행이나 임의 익형으로 결론을 넓히지 않는다. 화면은 4자리 익형만 받는다.</p>
+  <p lang="en">Contains information from <a href="https://airfrans.readthedocs.io/en/latest/">AirfRANS</a>, which is made available here under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL)</a>.</p>
+  <p>화면에 실린 모델 숫자와 1000건 자료에도 이 라이선스를 적용한다. NeuralFoil 값은 <a href="https://github.com/peterdsharpe/NeuralFoil">NeuralFoil</a> 0.4.10으로 계산했다. 코드와 분석은 Claude가 작성했고, 코드는 MIT 라이선스다.</p>
+</footer>
+<script src="data.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
