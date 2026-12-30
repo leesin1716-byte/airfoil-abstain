@@ -5,22 +5,19 @@ import sys
 import numpy as np
 import pandas as pd
 
-from abstain import FROZEN, models, rule, shape, splits
+from abstain import fitted, rule, shape
 
 
 def prepare():
-    """1000건 전부로 주 모델과 규칙의 범위를 맞춘다."""
-    if not FROZEN["main_model"]:
-        sys.exit("주 모델이 아직 정해지지 않았다.")
-    table = splits.load_table()
-    return models.Model(FROZEN["main_model"], FROZEN["m2_init"]).fit(table), rule.fit_limits(table)
+    """1000건 전부로 미리 맞춰 둔 주 모델과 규칙의 문턱. scripts/06_export_web.py 가 만든다."""
+    return fitted.load()
 
 
 def read_airfoil(name):
     """이름을 숫자로 바꾼다. 학습 자료에 없는 모양이면 ValueError."""
     digits = shape.naca_digits(name)
     if len(digits) == 4 and digits[2] == 1:
-        raise ValueError(f"NACA {name}은 반사 캠버 익형이다. 학습 자료에는 이 모양이 없다.")
+        raise ValueError(f"NACA {name}은 셋째 숫자가 1인 5자리 익형이다. 이 이름의 실제 모양은 학습 자료에 없다.")
     if len(digits) == 3 and digits[0] > 0 and digits[1] == 0:
         raise ValueError(f"NACA {name}은 캠버 위치가 0이라 모양이 정해지지 않는다.")
     shape.camber_line(digits, 0.5)

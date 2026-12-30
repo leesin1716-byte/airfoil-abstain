@@ -32,7 +32,7 @@ def test_screen(tmp_path, capsys):
     assert out.loc["a", "naca"] == "0012"
     assert out.loc[answered, ["cl", "cd"]].notna().all(axis=None) and out.loc[answered, "이유"].isna().all()
     assert out.loc[~answered, ["cl", "cd"]].isna().all(axis=None) and out.loc[~answered, "이유"].notna().all()
-    assert "반사" in out.loc["e", "이유"]
+    assert "셋째 숫자" in out.loc["e", "이유"]
     assert "답함 2건, 멈춤 9건" in capsys.readouterr().out
 
 
