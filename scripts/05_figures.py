@@ -1,7 +1,7 @@
-# 저장된 두 결과에서 results/요약.json, docs/결과.md 와 docs/놓친사례.md 의 표, docs/그림/ 을 만드는 스크립트
-"""모델을 다시 맞추지 않는다. 문서의 표는 <!-- 표 이름 --> 과 <!-- /표 --> 사이만 갈아 끼운다.
+# 저장된 1차 실험과 재실험 결과에서 results/요약.json, 세부 문서의 표, docs/그림/ 의 그림을 만드는 스크립트
+"""모델을 다시 학습하지 않는다. 문서의 표는 <!-- 표 이름 --> 과 <!-- /표 --> 사이만 갈아 끼운다.
 
-  python -X utf8 scripts/05_figures.py      사례 카드의 표면 압력은 원자료(data_raw/Dataset.zip)가 있을 때만 그린다
+  python -X utf8 scripts/05_figures.py      미검출 오류 사례의 표면 압력은 원자료(data_raw/Dataset.zip)가 있을 때만 그린다
 """
 import json
 import re
@@ -26,15 +26,17 @@ SUMMARY = ROOT / "results" / "요약.json"
 FIGURES = ROOT / "docs" / "그림"
 ZIP = ROOT / "data_raw" / "Dataset.zip"
 
-LABEL = {"first": "첫 결과", "posthoc": "사후 결과"}
-GROUP = {"all": "전체", "without_target": "겨냥한 13건 제외", "outside_dev": "개발에 안 쓴 673건", "without_doubtful": "의심 정답 제외"}
+SAVED_LABEL = {"first": "첫 결과", "posthoc": "사후 결과"}  # 요약.json 에 저장된 이름이라 바꾸지 않는다
+LABEL = {"first": "1차 실험", "posthoc": "재실험"}
+VERDICT = {"지킴": "충족", "깨짐": "초과", "보류": "판단 보류", "자료 부족": "자료 부족", "무작위보다 낫다": "무작위 기준보다 우수", "차이를 확인하지 못했다": "차이 미확인"}
+GROUP = {"all": "전체", "without_target": "실패 보고 조건 13건 제외", "outside_dev": "모델 선택에 쓰지 않은 673건", "without_doubtful": "정답 신뢰도가 낮은 7건 제외"}
 BOTH = ("all", "without_target")  # 넓은 표에는 이 두 줄만 싣는다. 네 줄은 report.json 에 있다
-SIGNAL = {"random": "무작위(기댓값)", "s_alpha": "받음각", "s_j": "앞전 하중 J", "s_distance": "학습 자료와의 거리", "s_gp": "GP 불확실도",
-          "s_nf_gap": "NeuralFoil 과의 차이", "s_nf_conf": "NeuralFoil 자체 신뢰도", "oracle": "오라클(정답을 알 때)"}
-MODEL = {"M0": "M0 학습 평균", "M1": "M1 2차식 릿지", "M2": "M2 추세+가우시안 과정(주 모델)", "M3": "M3 NeuralFoil 직선 보정"}
-SHIFT = {"re_low": "Re 저", "re_high": "Re 고", "aoa_low": "받음각 저", "aoa_high": "받음각 고"}
-# 화면(web/style.css)과 같은 약속이다. 파랑 채움은 답함, 주황 빈 표시는 멈춤, 마름모는 틀림이다
-BLUE, ORANGE, INK, SOFT, GRAY, GRID = "#1d5c9e", "#b8500a", "#191919", "#666666", "#9a9a9a", "#e7e7e7"
+SIGNAL = {"random": "무작위 기준", "s_alpha": "받음각", "s_j": "앞전 하중 지수", "s_distance": "학습 자료와의 거리", "s_gp": "모델 불확실도",
+          "s_nf_gap": "NeuralFoil과의 차이", "s_nf_conf": "NeuralFoil 자체 신뢰도", "oracle": "이상적 기준(정답을 알 때)"}
+MODEL = {"M0": "M0 학습 자료 평균", "M1": "M1 2차식 회귀", "M2": "M2 1차 추세와 가우시안 과정(주 모델)", "M3": "M3 NeuralFoil 직선 보정"}
+SHIFT = {"re_low": "Re 낮음", "re_high": "Re 높음", "aoa_low": "받음각 낮음", "aoa_high": "받음각 높음"}
+# 색은 화면(web/style.css)과 같다. 막대와 선은 파랑이고 본문에서 말하는 값만 주황이다
+BLUE, ORANGE, INK, SOFT, EDGE, GRID = "#2a78d6", "#eb6834", "#1f2529", "#4f565b", "#c4c5c2", "#dfdedb"
 
 
 # 요약 ----------------------------------------------------------------------
@@ -48,7 +50,7 @@ def load(kind):
 
 
 def missed_cases(df):
-    """규칙이 답했는데 틀린 건. 크게 틀린 순서다. *_stop 은 그 신호로 20%를 멈췄다면 걸렸는지다."""
+    """예측을 제공하였으나 허용 오차를 벗어난 조건. 오차가 큰 순서다. *_stop 은 그 신호로 20%를 보류하였을 때 보류되는지다."""
     for name in signals.NAMES:
         df[f"{name}_stop"] = judge.top_fraction(df, name, FROZEN["signals"]["stop_fraction"])
     part = df[df["fail"] & ~df["stop"]].sort_values("severity", ascending=False)
@@ -58,7 +60,7 @@ def missed_cases(df):
 
 
 def big_errors(df):
-    """크게 틀린 건수. 결과를 본 뒤 세기로 한 값이라 판정에는 쓰지 않는다. M3 는 보정한 NeuralFoil 이다."""
+    """큰 오차의 건수. 결과를 본 뒤에 세기로 한 값이라 판정에는 쓰지 않는다. M3 는 직선으로 보정한 NeuralFoil 이다."""
     out = {}
     for key, part in (("all", df), ("without_target", df[~df["target"]]), ("answered", df[~df["stop"]])):
         out[key] = {}
@@ -73,7 +75,7 @@ def summarize(kind):
     info = json.loads((RESULTS[kind] / "run.json").read_text(encoding="utf-8"))
     df, main = load(kind), report["main"]
     out = {
-        "label": LABEL[kind], "commit": info["commit"], "finished": info["finished"], "verdicts": report["verdicts"],
+        "label": SAVED_LABEL[kind], "commit": info["commit"], "finished": info["finished"], "verdicts": report["verdicts"],
         "rows": main["rows"], "signals": main["signals"], "j_against_alpha": main["j_against_alpha"],
         "stop_reasons": {k: int(df[k].sum()) for k in ("leading_edge", "out_of_range", "below_floor")},
         "target_13": {"stopped": int((df["target"] & df["stop"]).sum()), "failures": int((df["target"] & df["fail"]).sum()),
@@ -118,17 +120,17 @@ def table(head, rows):
 
 
 def rate_text(r):
-    return f"{r['failures']}/{r['n']} = {pct(r['rate'])} ({pct(r['low'])}~{pct(r['high'])})" if r["n"] else "답한 건 없음"
+    return f"{r['failures']}/{r['n']} = {pct(r['rate'])} ({pct(r['low'])}~{pct(r['high'])})" if r["n"] else "예측 제공 0건"
 
 
 def verdict_rows(s):
-    row, j = s["rows"]["all"], s["j_against_alpha"]
-    shift = [f"{SHIFT[d]} {v['box_off']['answered']['failures']}/{v['box_off']['answered']['n']} {s['verdicts']['5'][d]}" for d, v in s["shifts"].items()]
-    pair = [f"{name} {j[k]['only_j']} 대 {j[k]['only_alpha']}, p {p_text(j[k]['p'])}" for k, name in (("all", "전체"), ("without_target", "13건 제외"))]
+    row, j, verdict = s["rows"]["all"], s["j_against_alpha"], {k: v if k == "5" else VERDICT[v] for k, v in s["verdicts"].items()}
+    shift = [f"{SHIFT[d]} {v['box_off']['answered']['failures']}/{v['box_off']['answered']['n']} {VERDICT[verdict['5'][d]]}" for d, v in s["shifts"].items()]
+    pair = [f"{name} {j[k]['only_j']}건 대 {j[k]['only_alpha']}건(p {p_text(j[k]['p'])})" for k, name in (("all", "전체"), ("without_target", "13건 제외"))]
     book = row["ledger"]
-    return [f"**{s['verdicts']['1']}**. {rate_text(row['answer_all'])}", f"**{s['verdicts']['2']}**. {rate_text(row['answered'])}, 답한 비율 {pct(row['answered_share'])}",
-            f"**{s['verdicts']['3']}**. {book['saved'] + book['wasted']}건 중 {book['saved']}건, p {p_text(row['random_p'])}",
-            f"**{s['verdicts']['4']}**. J만 잡음 대 받음각만 잡음은 " + " / ".join(pair), " / ".join(shift)]
+    return [f"**{verdict['1']}**. {rate_text(row['answer_all'])}", f"**{verdict['2']}**. {rate_text(row['answered'])}, 예측 제공 비율 {pct(row['answered_share'])}",
+            f"**{verdict['3']}**. {book['saved'] + book['wasted']}건 보류, {book['saved']}건 차단, p {p_text(row['random_p'])}",
+            f"**{verdict['4']}**. " + ", ".join(pair), "<br>".join(shift)]
 
 
 def ledger_table(s):
@@ -136,20 +138,21 @@ def ledger_table(s):
     for k, r in s["rows"].items():
         b = r["ledger"]
         rows.append([GROUP[k], r["n"], b["answered_ok"], b["missed"], b["saved"], b["wasted"], pct(r["answered_share"]),
-                     f"{pct(r['answer_all']['rate'])} {r['answer_all']['verdict']}", f"{pct(r['answered']['rate'])} {r['answered']['verdict']}",
+                     f"{pct(r['answer_all']['rate'])} {VERDICT[r['answer_all']['verdict']]}", f"{pct(r['answered']['rate'])} {VERDICT[r['answered']['verdict']]}",
                      f"{r['breakeven']:.1f}", p_text(r["random_p"])])
-    return table(["묶음", "건수", "답함·맞음", "답함·틀림(놓침)", "멈춤·틀렸을 것(막음)", "멈춤·맞았을 것(헛걸음)", "답한 비율", "전부 답하면 실패율",
-                  "답한 건 실패율", "막은 실수 1건당 멈춤", "무작위 대비 p"], rows)
+    return table(["조건 집합", "건수", "정상 제공", "미검출 오류", "사전 차단", "불필요한 보류", "예측 제공 비율", "전체 실패율",
+                  "예측 제공 조건의 실패율", "차단 1건당 보류", "무작위 기준 대비 p"], rows)
 
 
 def make_tables(s):
     first, post = s["first"], s["posthoc"]
-    ask = ["① 전부 답하면 어떤가", "② 멈춘 뒤 답한 건은 어떤가", "③ 멈춤이 무작위보다 나은가", "④ J가 받음각 규칙보다 나은가", "⑤ 범위 밖에서도 버티는가(범위 상자를 끔)"]
+    ask = ["① 모든 조건에 예측을 제공할 때의 실패율", "② 보류 규칙을 적용할 때의 실패율", "③ 보류 규칙과 무작위 기준의 비교", "④ 앞전 하중 지수와 받음각의 비교(한쪽만 차단한 오류)",
+           "⑤ 학습 범위 밖의 실패율(범위 검사 해제)"]
 
     def acc(g, m, kind):
         a, big = s[kind]["rows"][g]["accuracy"][m], s[kind]["big_errors"][g][m]
-        return [GROUP[g], MODEL[m] + (f", {LABEL[kind]}" if m == "M2" else ""), pct(a["cd_rel_median"], 2), pct(a["cd_rel_p95"]), f"{big['cd_over_5pct']}건", f"{big['cd_over_10pct']}건",
-                f"{a['cl_abs_median']:.4f}", f"{a['cl_abs_p95']:.3f}", f"{big['cl_over_003']}건"]
+        return [GROUP[g], MODEL[m] + (f", {LABEL[kind]}" if m == "M2" else ""), pct(a["cd_rel_median"], 2), pct(a["cd_rel_p95"]), big["cd_over_5pct"], big["cd_over_10pct"],
+                f"{a['cl_abs_median']:.4f}", f"{a['cl_abs_p95']:.3f}", big["cl_over_003"]]
 
     sig = []
     for k, name in SIGNAL.items():
@@ -159,39 +162,39 @@ def make_tables(s):
         f = first["signals"]["all"][k]
         sig.append([name, cells[0], span, *cells[1:], f"{f['saved']:.0f}/{f['failures']}" + (" *" if k == "s_gp" else "")])
     layers = []
-    for name, r in [("주 시험(시드 0)", post["rows"]["all"]), *((f"흔들림 시드 {k}", v) for k, v in post["repeats"].items()), ("공식 full 시험", post["full"]),
-                    *((f"{SHIFT[d]}, 상자 끔", v["box_off"]) for d, v in post["shifts"].items()), *((f"{SHIFT[d]}, 상자 켬", v["box_on"]) for d, v in post["shifts"].items())]:
+    for name, r in [("주 시험(분할 0)", post["rows"]["all"]), *((f"분할 반복 {k}", v) for k, v in post["repeats"].items()), ("공식 시험 분할", post["full"]),
+                    *((f"{SHIFT[d]}, 범위 검사 해제", v["box_off"]) for d, v in post["shifts"].items()), *((f"{SHIFT[d]}, 범위 검사 적용", v["box_on"]) for d, v in post["shifts"].items())]:
         a, b = r["answered"], r["ledger"]
         n = sum(b.values())
-        layers.append([name, n, pct(a["n"] / n), rate_text(r["answer_all"]), rate_text(a), a["verdict"] if a["n"] else "답하지 않음", b["saved"], b["missed"]])
+        layers.append([name, n, pct(a["n"] / n), rate_text(r["answer_all"]), rate_text(a), VERDICT[a["verdict"]] if a["n"] else "전부 보류", b["saved"], b["missed"]])
     crit = []
     for k in ("strict", "main", "loose"):
         lim = FROZEN["failure"][k]
         for kind, g in ((kind, g) for kind in LABEL for g in BOTH):
             r = s[kind]["rows"][g]
             r = r if k == "main" else r["other_criteria"][k]
-            crit.append([f"{ {'strict': '엄격', 'main': '주 기준', 'loose': '느슨'}[k]}. CD {pct(lim['cd_rel'], 0)}, CL {lim['cl_abs']}", LABEL[kind], GROUP[g],
-                         f"{rate_text(r['answer_all'])} {r['answer_all']['verdict']}", f"{rate_text(r['answered'])} {r['answered']['verdict']}", r["ledger"]["saved"], r["ledger"]["missed"]])
+            crit.append([f"{ {'strict': '엄격', 'main': '주 기준', 'loose': '완화'}[k]}(CD {pct(lim['cd_rel'], 0)}, CL {lim['cl_abs']})", LABEL[kind], GROUP[g],
+                         f"{rate_text(r['answer_all'])} {VERDICT[r['answer_all']['verdict']]}", f"{rate_text(r['answered'])} {VERDICT[r['answered']['verdict']]}", r["ledger"]["saved"], r["ledger"]["missed"]])
     miss = [[i, f"`{m['name'][14:]}`", f"{100 * m['t']:.1f}", f"{m['alpha']:.1f}", f"{np.exp(m['ln_re']) / 1e6:.1f}", f"{m['cd']:.5f}", f"{m['cd_pred']:.5f}",
-             f"{100 * m['cd_err']:+.1f}%", f"{m['cl_err']:.4f}", f"{m['j']:.2f}", ", ".join(SIGNAL[n] for n in signals.NAMES if m[f"{n}_stop"]) or "없음"]
+             f"{100 * m['cd_err']:+.1f}%", f"{m['cl_err']:.4f}", f"{m['j']:.2f}", ", ".join(SIGNAL[n] for n in signals.NAMES if m[f"{n}_stop"]) or "-"]
             for i, m in enumerate(post["missed"], 1)]
     ex = [[name, r["failures"], r["failures_near"], r["over_10pct_high"], r["over_10pct_low"], pct(r["cd_rel_median"], 2), pct(r["cd_rel_p95"]), pct(r["cd_rel_max"])]
-          for name, r in zip(("그대로", "박리 2건을 뺌", "대조. 비슷한 다른 건을 같은 수만큼 뺌"), s["explore"]["rest_998"].values())]
-    short = lambda names: ", ".join(f"`{n[14:20]}`" for n in names) or "없음"
+          for name, r in zip(("전체 학습 자료", "박리 조건 2건 제외", "대조(유사한 다른 조건을 같은 수만큼 제외)"), s["explore"]["rest_998"].values())]
+    short = lambda names: ", ".join(f"`{n[14:20]}`" for n in names) or "-"
     return {
-        "판정": table(["물음", "첫 결과", "사후 결과"], zip(ask, verdict_rows(first), verdict_rows(post))),
-        "장부 사후": ledger_table(post), "장부 첫결과": ledger_table(first),
-        "신호": table(["신호", "전체", "막은 비율 95% 구간", "13건 제외", "개발에 안 쓴 673건", "의심 정답 제외", "첫 결과 전체"], sig),
-        "층": table(["층", "건수", "답한 비율", "전부 답하면", "답한 건", "답한 건 판정", "막음", "놓침"], layers),
-        "기준": table(["실패 기준", "결과", "묶음", "전부 답하면", "답한 건", "막음", "놓침"], crit),
-        "정확도": table(["묶음", "모델", "CD 상대오차 중앙", "CD 95백분위", "CD 5% 초과", "CD 10% 초과", "CL 절대오차 중앙", "CL 95백분위", "CL 0.03 초과"],
+        "판정": table(["확인 항목", "1차 실험", "재실험"], zip(ask, verdict_rows(first), verdict_rows(post))),
+        "분류 재실험": ledger_table(post), "분류 1차 실험": ledger_table(first),
+        "신호": table(["보류 신호", "전체", "차단 비율 95% 구간", "실패 보고 조건 13건 제외", "모델 선택에 쓰지 않은 673건", "정답 신뢰도가 낮은 7건 제외", "1차 실험 전체"], sig),
+        "시험": table(["시험", "건수", "예측 제공 비율", "전체 실패율", "예측 제공 조건의 실패율", "판정", "사전 차단", "미검출 오류"], layers),
+        "실패 기준": table(["실패 기준", "실험", "조건 집합", "전체 실패율", "예측 제공 조건의 실패율", "사전 차단", "미검출 오류"], crit),
+        "정확도": table(["조건 집합", "모델", "CD 상대오차 중앙값", "CD 상대오차 95백분위", "CD 5% 초과(건)", "CD 10% 초과(건)", "CL 절대오차 중앙값", "CL 절대오차 95백분위", "CL 0.03 초과(건)"],
                      [acc(g, m, kind) for g in BOTH for m in MODEL for kind in (LABEL if m == "M2" else ("posthoc",))]),
-        "구간": table(["결과", "묶음", "CD 포함률", "CD 평균 폭(예측값 대비)", "CL 포함률", "CL 평균 폭"],
+        "구간": table(["실험", "조건 집합", "CD 포함률", "CD 평균 폭(예측값 대비)", "CL 포함률", "CL 평균 폭"],
                     [[LABEL[k], GROUP[g], pct(i["cd_covered"]), pct(i["cd_width_rel"]), pct(i["cl_covered"]), f"{i['cl_width']:.4f}"] for k in LABEL for g in BOTH for i in [s[k]["rows"][g]["interval"]]]),
-        "놓친 17건": table(["번호", "이름", "두께 %", "받음각", "Re(백만)", "정답 CD", "예측 CD", "CD 오차", "CL 절대오차", "J", "20% 예산에서 걸렸을 신호"], miss),
-        "탐색": table(["학습 몫", "실패", "가까운 50건 중 실패", "CD 를 10% 넘게 높게 봄", "10% 넘게 낮게 봄", "CD 오차 중앙", "95백분위", "최대"], ex),
-        "겹": table(["겹", "학습에 든 박리 건", "시험에 든 박리 건", "대조로 뺀 건"],
-                  [[f["fold"], short(f["separated_in_train"]), short(f["separated_in_test"]), short(f["control"])] for f in s["explore"]["folds"]]),
+        "미검출 오류": table(["번호", "이름", "두께(%)", "받음각(도)", "Re(백만)", "RANS CD", "예측 CD", "CD 오차", "CL 절대오차", "앞전 하중 지수", "20% 보류 시 차단하는 신호"], miss),
+        "박리 탐색": table(["학습 자료", "실패", "가까운 50건 중 실패", "CD를 10% 넘게 높게 예측", "CD를 10% 넘게 낮게 예측", "CD 오차 중앙값", "95백분위", "최대"], ex),
+        "묶음": table(["묶음", "학습에 포함된 박리 조건", "시험에 포함된 박리 조건", "대조로 제외한 조건"],
+                    [[f["fold"], short(f["separated_in_train"]), short(f["separated_in_test"]), short(f["control"])] for f in s["explore"]["folds"]]),
     }
 
 
@@ -202,210 +205,169 @@ def fill(path, tables):
 
 # 그림 ----------------------------------------------------------------------
 
-def save(fig, name):
+def save(fig, name, source="AirfRANS 해석 1,000건, 재실험 5겹 교차검증 결과"):
+    fig.get_layout_engine().set(rect=(0, 0.3 / fig.get_figheight(), 1, 1 - 0.3 / fig.get_figheight()))
+    fig.text(0.008, 0.08 / fig.get_figheight(), f"자료 : {source}", fontsize=8.5, color=SOFT)
     FIGURES.mkdir(exist_ok=True)
-    fig.savefig(FIGURES / f"{name}.png", dpi=150, facecolor="white", metadata={"Software": None})
+    fig.savefig(FIGURES / f"{name}.png", dpi=200, facecolor="white", metadata={"Software": None})
     plt.close(fig)
 
 
-def cd_axes(ax):
-    lim = np.array([0.0062, 0.052])
-    ticks = [0.007, 0.01, 0.015, 0.02, 0.03, 0.05]
-    ax.set(xscale="log", yscale="log", xlim=lim, ylim=lim, xticks=ticks, yticks=ticks, xlabel="정답 CD (RANS)", aspect="equal")
-    for axis in (ax.xaxis, ax.yaxis):
-        axis.set_major_formatter(lambda v, _: f"{v:g}")
-        axis.set_minor_locator(matplotlib.ticker.NullLocator())
-    ax.plot(lim, lim, color=SOFT, lw=1, zorder=1)
-    ax.fill_between(lim, lim * 0.95, lim * 1.05, color=GRID, lw=0, zorder=0)
+def panel(ax, title, lines="y"):
+    ax.set_title(title, loc="left", fontsize=11, pad=9)
+    ax.grid(axis=lines, color=GRID, lw=0.8)
 
 
-def scatter_cd(ax, df, numbers=3):
-    """채움은 답함, 빈 표시는 멈춤, 마름모는 틀림. 화면과 같다."""
-    go, no, saved, bad = df[~df["stop"] & ~df["fail"]], df[df["stop"] & ~df["fail"]], df[df["stop"] & df["fail"]], df[~df["stop"] & df["fail"]].sort_values("severity", ascending=False)
-    cd_axes(ax)
-    ax.scatter(no["cd"], no["cd_pred"], s=26, facecolor="none", edgecolor=ORANGE, lw=0.9, zorder=2, label=f"멈춤·맞았을 것 {len(no)}건 (빈 원)")
-    ax.scatter(saved["cd"], saved["cd_pred"], s=44, marker="D", facecolor="none", edgecolor=ORANGE, lw=1.6 if numbers else 0.9, zorder=2, label=f"멈춤·틀렸을 것, 막음 {len(saved)}건 (빈 마름모)")
-    ax.scatter(go["cd"], go["cd_pred"], s=20, color=BLUE, alpha=0.5, lw=0, zorder=3, label=f"답함·맞음 {len(go)}건 (채운 원)")
-    ax.scatter(bad["cd"], bad["cd_pred"], s=48, marker="D", color=BLUE, edgecolor=INK, lw=1, alpha=1 if numbers else 0.5, zorder=4,
-               label=f"답함·틀림, 놓침 {len(bad)}건 (채운 마름모)")
-    for i, (_, r) in enumerate(bad.head(numbers).iterrows()):
-        ax.annotate(str(i + 1), (r["cd"], r["cd_pred"]), xytext=((13, 8), (-14, 4), (13, -10))[i], textcoords="offset points",
-                    fontsize=12, weight="bold", color=INK, ha="center", va="center", zorder=5)
+def bars(ax, names, values, hot, labels, tops=None):
+    """hot 에 든 막대만 주황이다. 이름표는 막대나 신뢰한계 선의 위에 둔다."""
+    ax.bar(range(len(names)), values, width=0.66, color=[ORANGE if i in hot else BLUE for i in range(len(names))], zorder=2)
+    for x, (top, text) in enumerate(zip(values if tops is None else tops, labels)):
+        ax.annotate(text, (x, top), xytext=(0, 4), textcoords="offset points", ha="center", color=INK, bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.4})
+    ax.set_xticks(range(len(names)), names)
 
 
-def fig_scatter(df, s):
-    fig, ax = plt.subplots(figsize=(7.4, 7.4), layout="constrained")
-    scatter_cd(ax, df)
-    ax.set_ylabel("예측 CD (그 건을 빼고 맞힌 값)")
-    b = s["posthoc"]["rows"]["all"]["ledger"]
-    ax.set_title(f"1000건 중 {b['answered_ok'] + b['missed']}건에 답하고 {b['missed']}건을 틀렸다 (사후 결과)", loc="left", fontsize=13, weight="bold")
-    ax.legend(loc="upper left", frameon=False)
-    ax.annotate("회색 띠는 오차 5% 안\n번호는 가장 크게 틀린 놓친 3건", (0.98, 0.03), xycoords="axes fraction", ha="right", color=SOFT)
-    two = df[df["name"].str.contains("50.077_-4|37.191_-4")]
-    ax.annotate("앞전에서 박리한 2건.\n둘 다 멈췄다", (two["cd"].min(), two["cd_pred"][two["cd"].idxmin()]), xytext=(0.0262, 0.0088), color=SOFT, va="center",
-                arrowprops={"arrowstyle": "-", "color": SOFT, "lw": 0.8})
-    ax.annotate("", (two["cd"].max(), two["cd_pred"][two["cd"].idxmax()]), xytext=(0.0375, 0.0096), arrowprops={"arrowstyle": "-", "color": SOFT, "lw": 0.8})
-    save(fig, "1_예측과_정답")
+def rates(ax, sets, hot, top, room=0.7):
+    """실패율 막대와 95% 단측 신뢰한계, 판정 기준 5%. room 은 기준 이름표를 두는 오른쪽 여백이다."""
+    low, rate, high = ([100 * r[k] for _, r in sets] for k in ("low", "rate", "high"))
+    line = 100 * FROZEN["judge"]["max_failure_rate"]
+    clear = [line if h < line < h + 0.08 * top else h for h in high]  # 값이 기준선과 겹치면 선 위로 올린다
+    bars(ax, [name for name, _ in sets], rate, hot, [f"{v:.1f}" for v in rate], clear)
+    ax.vlines(range(len(sets)), low, high, color=INK, lw=1.3, zorder=3)
+    ax.axhline(line, color=INK, lw=1, ls=(0, (5, 3)), zorder=1)
+    ax.annotate(f"기준 {line:.0f}%", (1, line), xycoords=("axes fraction", "data"), xytext=(0, 4), textcoords="offset points", ha="right", color=INK)
+    ax.set(ylim=(0, top), xlim=(-0.6, len(sets) - 1 + room))
 
 
-def fig_two_results(first, post):
-    fig, axes = plt.subplots(1, 2, figsize=(11, 6.1), layout="constrained", sharey=True)
-    for ax, df, name in zip(axes, (first, post), ("첫 결과. 항력 모델의 맞춤이 실패했다", "사후 결과. 두 시작점에서 맞추게 고쳤다")):
-        scatter_cd(ax, df, 0)
-        ax.set_title(f"{name}\nCD 오차 중앙값 {pct(df['cd_err'].abs().median(), 2)}", loc="left", fontsize=12, weight="bold")
-        ax.legend(loc="upper left", frameon=False)
-    axes[0].set_ylabel("예측 CD (그 건을 빼고 맞힌 값)")
-    save(fig, "5_첫결과와_사후결과")
+def fig_errors(df, s):
+    r = s["posthoc"]["rows"]
+    fig, (left, right) = plt.subplots(1, 2, figsize=(7.6, 3.0), layout="constrained")
+    n = pd.cut(100 * df["cd_err"].abs(), [0, 0.5, 1, 2, 5, 10, np.inf], include_lowest=True).value_counts(sort=False).tolist()
+    bars(left, ["0.5 이하", "0.5~1", "1~2", "2~5", "5~10", "10 초과"], n, (4, 5), n)
+    left.set(ylim=(0, 760), xlabel="항력 예측 오차(%)")
+    panel(left, "① 항력 예측 오차별 조건 수(건)")
+    rates(right, [("전체\n1,000건", r["all"]["answer_all"]), (f"실패 보고\n조건 제외\n{r['without_target']['n']}건", r["without_target"]["answer_all"]),
+                  (f"모델 선택에\n쓰지 않은\n{r['outside_dev']['n']}건", r["outside_dev"]["answer_all"]), (f"예측을\n제공한\n{r['all']['answered']['n']}건", r["all"]["answered"])], (2,), 7.4)
+    panel(right, "② 조건 집합별 실패율(%)")
+    save(fig, "1_예측오차와_실패율")
+
+
+def fig_map(df):
+    """화면과 같은 표시를 쓴다. 채움은 예측 제공, 빈 표시는 예측 보류, 마름모는 허용 오차 초과다."""
+    fig, ax = plt.subplots(figsize=(7.6, 3.7), layout="constrained")
+    x, y, limit = df["alpha"] - df["alpha_i"], 100 * df["t"], df["j_limit"].median()
+    look = [(~df["stop"] & ~df["fail"], "정상 제공", {"s": 15, "color": BLUE, "alpha": 0.4, "lw": 0}), (df["stop"] & ~df["fail"], "불필요한 보류", {"s": 17, "facecolor": "none", "edgecolor": ORANGE, "alpha": 0.7, "lw": 0.9}),
+            (df["stop"] & df["fail"], "사전 차단", {"s": 44, "marker": "D", "facecolor": "white", "edgecolor": ORANGE, "lw": 1.8}), (~df["stop"] & df["fail"], "미검출 오류", {"s": 44, "marker": "D", "color": BLUE, "edgecolor": "white", "lw": 0.9})]
+    for order, (keep, name, style) in enumerate(look, 2):
+        ax.scatter(x[keep], y[keep], zorder=order, label=f"{name} {keep.sum()}건", **style)
+    t = np.array([4.4, 20.6])
+    for sign in (-1, 1):
+        ax.plot(sign * np.degrees(limit * t / 100), t, color=INK, ls=(0, (5, 3)), lw=1.3, label=f"앞전 하중 지수\n임계값 {limit:.2f}" if sign > 0 else None)
+    ax.set(xlim=(-10.5, 16.5), ylim=(4.4, 20.6), xticks=range(-10, 16, 5), xlabel="받음각과 이상 받음각의 차이(도)", ylabel="두께(%)")
+    panel(ax, "두께와 받음각에 따른 예측 제공과 보류")
+    ax.legend(loc="center left", bbox_to_anchor=(1.01, 0.5), frameon=False, labelspacing=0.9, handletextpad=0.5)
+    save(fig, "2_보류규칙_지도")
+
+
+def fig_signals(s):
+    order = ["s_gp", "s_nf_gap", "s_distance", "s_j", "s_alpha", "s_nf_conf"]
+    fig, axes = plt.subplots(1, 2, figsize=(7.6, 2.9), layout="constrained", sharey=True)
+    for ax, key, title in zip(axes, BOTH, ("① 전체 1,000건(오류 {}건)", "② 실패 보고 조건 제외(오류 {}건)")):
+        r = s["posthoc"]["signals"][key]
+        ax.barh(range(6), [r[k]["saved"] for k in order], height=0.62, color=[ORANGE if k == "s_j" else BLUE for k in order], zorder=2)
+        for i, k in enumerate(order):
+            ax.annotate(r[k]["saved"], (r[k]["saved"], i), xytext=(4, 0), textcoords="offset points", va="center", color=INK)
+        ax.axvline(r["random"]["saved"], color=INK, lw=1, ls=(0, (5, 3)), zorder=3)
+        ax.annotate(f"무작위 기준 {r['random']['saved']:.1f}", (r["random"]["saved"], 5.62), xytext=(4, 0), textcoords="offset points", va="center", color=INK)
+        ax.set(xlim=(0, 28), ylim=(5.95, -0.55), xlabel="사전 차단한 오류(건)")
+        panel(ax, title.format(r["random"]["failures"]), "x")
+    axes[0].set_yticks(range(6), [SIGNAL[k] for k in order])
+    save(fig, "3_보류신호_비교")
+
+
+def fig_tests(s):
+    p = s["posthoc"]
+    fig, ax = plt.subplots(figsize=(6.4, 3.0), layout="constrained")
+    off = {d: v["box_off"]["answered"] for d, v in p["shifts"].items()}
+    sets = [("주 시험\n(5겹 교차검증)", p["rows"]["all"]["answered"]), ("공식\n시험 분할", p["full"]["answered"]), ("받음각\n낮음", off["aoa_low"]), ("레이놀즈수\n높음", off["re_high"]), ("레이놀즈수\n낮음", off["re_low"])]
+    rates(ax, [(f"{name}\n{r['n']}건", r) for name, r in sets], (4,), 42, 1.05)
+    panel(ax, "예측을 제공한 조건의 실패율(%)")
+    save(fig, "4_시험조건별_실패율", "AirfRANS 해석 1,000건, 재실험 결과. 받음각과 레이놀즈수 시험은 범위 검사를 해제한 값")
+
+
+def fig_separated(s):
+    rest = list(s["explore"]["rest_998"].values())
+    names = ["전체\n학습 자료", "박리 조건\n2건 제외", "유사한 다른\n조건 제외"]
+    fig, axes = plt.subplots(1, 2, figsize=(7.6, 2.7), layout="constrained")
+    for ax, title, values, top in ((axes[0], "① 오류(건)", [r["failures"] for r in rest], 41), (axes[1], "② 항력 오차 10% 초과(건)", [r["over_10pct_high"] + r["over_10pct_low"] for r in rest], 17)):
+        bars(ax, names, values, (1,), values)
+        ax.set(ylim=(0, top), xlim=(-0.6, 2.6))
+        ax.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(4, integer=True))
+        panel(ax, title)
+    save(fig, "5_박리조건_영향", "AirfRANS 해석 1,000건 중 박리 조건 2건을 제외한 998건, 재실험 이후의 추가 분석")
 
 
 def fig_curves(s):
     c = json.loads((RESULTS["posthoc"] / "report.json").read_text(encoding="utf-8"))["curves"]
     keep = np.array(c["fraction"]) <= 0.601
     x = 100 * np.array(c["fraction"])[keep]
-    fig, ax = plt.subplots(figsize=(9, 5.4), layout="constrained")
-    style = {"s_distance": (GRAY, "-", 1.1), "s_gp": (GRAY, "-", 1.1), "s_nf_gap": (GRAY, (0, (5, 2, 1, 2)), 1.1), "s_nf_conf": (GRAY, (0, (5, 2, 1, 2)), 1.1),
-             "random": (SOFT, (0, (6, 4)), 1.5), "s_alpha": (ORANGE, (0, (7, 2)), 2.2), "s_j": (BLUE, "-", 2.4), "oracle": (INK, (0, (1.5, 1.5)), 2)}
+    fig, ax = plt.subplots(figsize=(7.6, 4.2), layout="constrained")
     ends = {}
-    for k, (color, dash, width) in style.items():
+    for k in ("random", "s_alpha", "s_distance", "s_gp", "s_nf_gap", "s_nf_conf", "oracle", "s_j"):
         y = 100 * np.array(c[k])[keep]
-        ax.plot(x, y, color=color, ls=dash, lw=width, zorder=3 if width > 1.4 else 2)
+        ax.plot(x, y, color=ORANGE if k == "s_j" else BLUE, lw=2.4 if k == "s_j" else 1.4, ls=(0, (5, 3)) if k in ("random", "oracle") else "-")
         ends[k] = y[-1]
-    # 이름표는 끝값 순서로 놓되 서로 0.24 이상 띄운다. 실제 끝점과는 가는 선으로 잇는다
-    last = -1
+    last = -1  # 이름표는 끝값 순서로 놓되 서로 0.27 이상 띄우고, 실제 끝점과는 가는 선으로 잇는다
     for k in sorted(ends, key=ends.get):
-        last = max(ends[k], last + 0.24)
-        ax.annotate(SIGNAL[k].replace("(기댓값)", "").replace("(정답을 알 때)", ""), (60, ends[k]), xytext=(62.5, last), va="center", color=INK, annotation_clip=False,
-                    weight="bold" if style[k][2] > 1.4 else "normal", arrowprops={"arrowstyle": "-", "color": GRAY, "lw": 0.6, "shrinkA": 0, "shrinkB": 0})
-    ax.axvline(20, color=SOFT, lw=1, zorder=1)
-    ax.annotate("미리 정한 예산 20%", (20, 4.55), xytext=(5, 0), textcoords="offset points", color=SOFT)
-    ax.set(xlim=(0, 60), ylim=(0, 4.8), xlabel="멈춘 비율 (%)", ylabel="답한 건의 실패율 (%)")
-    ax.set_title("같은 만큼 멈췄을 때 남는 실패율 (사후 결과)", loc="left", fontsize=13, weight="bold")
-    ax.grid(axis="y", color=GRID, lw=0.8)
-    save(fig, "2_멈춘_비율과_실패율")
-
-
-def fig_map(df):
-    fig, ax = plt.subplots(figsize=(9, 6), layout="constrained")
-    x, y = df["alpha"] - df["alpha_i"], 100 * df["t"]
-    limit = df["j_limit"].median()
-    ok, saved, missed = ~df["fail"], df["fail"] & df["stop"], df["fail"] & ~df["stop"]
-    ax.scatter(x[ok & ~df["stop"]], y[ok & ~df["stop"]], s=16, color=BLUE, alpha=0.3, lw=0, label=f"답함·맞음 {(ok & ~df['stop']).sum()}건 (채운 원)")
-    ax.scatter(x[ok & df["stop"]], y[ok & df["stop"]], s=18, facecolor="none", edgecolor=ORANGE, alpha=0.6, lw=0.8, label=f"멈춤·맞았을 것 {(ok & df['stop']).sum()}건 (빈 원)")
-    ax.scatter(x[saved], y[saved], s=50, marker="D", facecolor="white", edgecolor=ORANGE, lw=1.8, zorder=4, label=f"막음 {saved.sum()}건 (빈 마름모)")
-    ax.scatter(x[missed], y[missed], s=50, marker="D", color=BLUE, edgecolor=INK, lw=0.9, zorder=5, label=f"놓침 {missed.sum()}건 (채운 마름모)")
-    t = np.array([4.4, 20.6])
-    for sign in (-1, 1):
-        ax.plot(sign * np.degrees(limit * t / 100), t, color=SOFT, ls=(0, (6, 4)), lw=1.5)
-    ax.annotate(f"J 문턱 (겹마다 {df['j_limit'].min():.2f}~{df['j_limit'].max():.2f}).\n선은 중앙값이고 바깥이면 멈춘다.\n안쪽의 멈춤은 거의 범위 밖 때문이다", (np.degrees(limit * 0.172), 17.2), xytext=(16.2, 17.2),
-                va="center", color=INK, arrowprops={"arrowstyle": "-", "color": SOFT, "lw": 0.8})
-    ax.set(xlim=(-11, 26), ylim=(4.4, 20.6), xticks=range(-10, 16, 5), xlabel="받음각 - 이상 받음각 (도)", ylabel="두께 (%)")
-    ax.set_title(f"놓친 {missed.sum()}건 중 {(missed & (x < 0)).sum()}건은 받음각이 이상 받음각보다 작은 쪽에 있다 (사후 결과)", loc="left", fontsize=13, weight="bold")
-    ax.legend(loc="lower left", bbox_to_anchor=(0.73, 0.02), frameon=False)
-    save(fig, "3_앞전_하중_지도")
-
-
-def fig_layers(s):
-    p = s["posthoc"]
-    rows = [("주 시험, 전부 답할 때", p["rows"]["all"]["answer_all"], 1000), ("주 시험", p["rows"]["all"]["answered"], 1000),
-            ("  겨냥한 13건 제외", p["rows"]["without_target"]["answered"], 987), ("  개발에 안 쓴 673건", p["rows"]["outside_dev"]["answered"], 673),
-            *((f"흔들림 시드 {k}", v["answered"], 1000) for k, v in p["repeats"].items()), ("공식 full 시험", p["full"]["answered"], 200),
-            *((f"{SHIFT[d]} (상자 끔)", v["box_off"]["answered"], v["box_off"]["n"]) for d, v in p["shifts"].items())]
-    look = {"지킴": ("o", BLUE, BLUE), "보류": ("s", "white", INK), "깨짐": ("X", INK, INK), "자료 부족": ("o", "white", GRAY)}
-    fig, ax = plt.subplots(figsize=(11, 6.2))
-    fig.subplots_adjust(left=0.2, right=0.66, top=0.93, bottom=0.09)  # 오른쪽 여백에 표를 쓴다
-    top = 40
-    for i, (name, r, n) in enumerate(rows):
-        marker, face, edge = look[r["verdict"]]
-        ax.plot([100 * r["low"], min(100 * r["high"], top)], [i, i], color=edge, lw=2, zorder=2)
-        if 100 * r["high"] > top:
-            ax.annotate(f"상한 {pct(r['high'], 0)}", (top, i), xytext=(-4, 6), textcoords="offset points", ha="right", color=SOFT)
-        ax.scatter(100 * r["rate"], i, marker=marker, s=70, facecolor=face, edgecolor=edge, lw=1.4, zorder=3, clip_on=False)
-        ax.annotate(f"{r['n']}건 ({pct(r['n'] / n, 0)})", (1.02, i), xycoords=("axes fraction", "data"), va="center", color=INK, annotation_clip=False)
-        ax.annotate(f"{r['failures']}건, {pct(r['rate'])}", (1.24, i), xycoords=("axes fraction", "data"), va="center", color=INK, annotation_clip=False)
-        ax.annotate(r["verdict"], (1.43, i), xycoords=("axes fraction", "data"), va="center", color=INK, weight="bold", annotation_clip=False)
-    for at, text in ((1.02, "답한 건"), (1.24, "실패"), (1.43, "판정")):
-        ax.annotate(text, (at, -1), xycoords=("axes fraction", "data"), va="center", color=SOFT, annotation_clip=False)
-    ax.axvline(5, color=SOFT, ls=(0, (6, 4)), lw=1.5, zorder=1)
-    ax.annotate("기준 5%", (5, -1), xytext=(5, 0), textcoords="offset points", va="center", color=SOFT)
-    ax.set(xlim=(0, top), ylim=(len(rows) - 0.4, -1.5), yticks=range(len(rows)), xlabel="답한 건의 실패율과 95% 단측 하한·상한 (%)")
-    ax.set_yticklabels([r[0] for r in rows], ha="left")
-    ax.tick_params(axis="y", length=0, pad=150)
-    ax.grid(axis="x", color=GRID, lw=0.8)
-    ax.set_title("답한 건은 익숙한 범위에서 5% 기준을 지켰고, Re 저에서는 깨졌다 (사후 결과)", loc="left", fontsize=13, weight="bold")
-    save(fig, "4_층별_성적")
-
-
-def fig_explore():
-    """박리 2건을 뺐을 때 항력 오차의 변화. 원래 10% 넘게 틀린 건만 그린다."""
-    df = pd.read_csv(EXPLORE / "predictions.csv")
-    err = pd.DataFrame({k: 100 * (df[f"cd_{k}"] / df["cd"] - 1) for k in ("asis", "without", "control")}).assign(name=df["name"])
-    two = err["name"].str.contains("50.077_-4|37.191_-4")
-    err = err[(err["asis"].abs() > 10) & ~two].sort_values("asis", ascending=False, ignore_index=True)
-    fig, ax = plt.subplots(figsize=(9, 5.8), layout="constrained")
-    y = np.arange(len(err))
-    ax.hlines(y, err["without"], err["asis"], color=GRID, lw=3, zorder=1)
-    ax.axvspan(-5, 5, color="#f3f3f3", lw=0, zorder=0)
-    ax.axvline(0, color=SOFT, lw=1, zorder=1)
-    ax.scatter(err["control"], y, marker="|", s=110, color=SOFT, lw=1.8, zorder=2, label="대조. 비슷한 다른 건을 뺐을 때 (세로줄)")
-    ax.scatter(err["asis"], y, marker="D", s=46, color="white", edgecolor=INK, lw=0.9, zorder=3, label="학습 자료 그대로 (빈 마름모)")
-    ax.scatter(err["without"], y, marker="o", s=52, color=BLUE, edgecolor="white", lw=1, zorder=4, label="박리한 2건을 뺐을 때 (원)")
-    ax.set(yticks=y, ylim=(len(err) - 0.4, -0.6), xlabel="예측 CD 의 오차 (%). 연한 띠는 5% 안")
-    ax.set_yticklabels([n[14:] for n in err["name"]], fontsize=9)
-    ax.tick_params(axis="y", length=0)
-    ax.grid(axis="x", color=GRID, lw=0.8)
-    ax.legend(loc="lower right", frameon=False)
-    ax.set_title(f"박리한 2건을 학습에서 빼면 크게 틀린 {len(err)}건이 거의 다 맞는다 (사후 탐색)", loc="left", fontsize=13, weight="bold")
-    save(fig, "6_박리한_2건의_영향")
+        last = max(ends[k], last + 0.27)
+        ax.annotate(SIGNAL[k].replace("(정답을 알 때)", ""), (60, ends[k]), xytext=(62.5, last), va="center", color=INK, annotation_clip=False,
+                    arrowprops={"arrowstyle": "-", "color": EDGE, "lw": 0.8, "shrinkA": 0, "shrinkB": 0, "relpos": (0, 0.5)})
+    ax.axvline(20, color=INK, lw=1, ls=(0, (5, 3)), zorder=1)
+    ax.annotate("비교 기준 20%", (20, 4.55), xytext=(5, 0), textcoords="offset points", color=INK)
+    ax.set(xlim=(0, 60), ylim=(0, 4.8), xlabel="예측을 보류한 비율(%)")
+    panel(ax, "예측을 제공한 조건의 실패율(%)")
+    save(fig, "6_보류비율과_실패율")
 
 
 def fig_cards(s):
-    """가장 크게 틀린 놓친 3건의 항력 비교와 표면 압력."""
+    """오차가 가장 큰 미검출 오류 3건의 항력 비교와 표면 압력."""
     from abstain import forces
     without = pd.read_csv(EXPLORE / "predictions.csv").set_index("name")["cd_without"]
     raw = splits.load_table().set_index("name")
     for i, m in enumerate(s["posthoc"]["missed"][:3], 1):
-        fig, (left, right) = plt.subplots(1, 2, figsize=(11, 3.8), layout="constrained", width_ratios=(1, 1.1))
-        dots = [("정답 (RANS)", m["cd"], "s", INK), ("이 모델의 예측 (사후)", m["cd_pred"], "D", BLUE), ("NeuralFoil 직선 보정", m["cd_M3"], "^", GRAY),
-                ("박리 2건을 뺀 모델 (사후 탐색)", without[m["name"]], "o", SOFT)]
-        left.axvspan(0.95 * m["cd"], 1.05 * m["cd"], color="#f0f0f0", lw=0)
-        left.plot([m["cd_low"], m["cd_high"]], [1, 1], color=INK, lw=1.4, marker="|", ms=14)
-        for k, (_, v, marker, color) in enumerate(dots):
-            left.scatter(v, k, marker=marker, s=70, color=color, edgecolor="white", lw=0.8, zorder=3)
-            left.annotate(f"{v:.5f}", (v, k), xytext=(0, 9), textcoords="offset points", ha="center")
-        left.set(yticks=range(4), ylim=(3.5, -0.7), xlim=(0.0082, 0.0142), xlabel="CD. 회색 띠는 정답의 5% 안, 가로선은 90% 구간")
-        left.set_yticklabels([d[0] for d in dots])
-        left.tick_params(axis="y", length=0)
+        fig, (left, right) = plt.subplots(1, 2, figsize=(7.6, 3.2), layout="constrained")
+        values = [1e4 * v for v in (m["cd"], m["cd_pred"], m["cd_M3"], without[m["name"]])]
+        bars(left, ["RANS\n해석", "AI\n예측", "NeuralFoil\n직선 보정", "박리 조건\n제외 학습"], values, (1,), [f"{v:.1f}" for v in values])
+        left.set(ylim=(0, 160), xlim=(-0.6, 3.6))
+        panel(left, "① 항력계수(1만분의 1)")
         r = raw.loc[m["name"]]
         with zipfile.ZipFile(ZIP) as z, tempfile.TemporaryDirectory() as tmp:
             xy, pc, uc, _, _ = forces.wall_data(*forces.read_case(z, m["name"], Path(tmp)))
         cp, mid = pc / (0.5 * r["u"] ** 2), (xy[1:, 0] + xy[:-1, 0]) / 2
         stop, _ = forces.stagnation(xy, pc, uc)
-        right.plot(mid[:stop], cp[:stop], color=BLUE, lw=2, label="윗면 (실선)")
-        right.plot(mid[stop:], cp[stop:], color=ORANGE, lw=2, ls=(0, (5, 2)), label="아랫면 (점선)")
+        right.plot(mid[:stop], cp[:stop], color=BLUE, lw=2, label="윗면")
+        right.plot(mid[stop:], cp[stop:], color=ORANGE, lw=2, label="아랫면")
         right.invert_yaxis()
-        right.set(xlabel="x/c", ylabel="표면 압력 Cp (위가 흡입)", xlim=(-0.01, 1.01))
-        right.grid(axis="y", color=GRID, lw=0.8)
+        right.set(xlabel="코드 방향 위치(앞전 0, 뒷전 1)", xlim=(-0.01, 1.01))
         right.legend(frameon=False)
-        fig.suptitle(f"놓친 {i}번. 두께 {100 * m['t']:.1f}%, 받음각 {m['alpha']:.1f}도, Re {np.exp(m['ln_re']) / 1e6:.1f}백만. CD 오차 {100 * m['cd_err']:+.0f}%",
-                     x=0.01, ha="left", fontsize=13, weight="bold")
-        save(fig, f"사례_{i}")
+        panel(right, "② 표면 압력계수(위쪽이 음압)")
+        save(fig, f"사례_{i}", "AirfRANS 해석, 재실험 5겹 교차검증 결과, 재실험 이후의 추가 분석")
 
 
 if __name__ == "__main__":
-    plt.rcParams.update({"font.family": "Malgun Gothic", "axes.unicode_minus": False, "font.size": 10.5, "axes.spines.top": False, "axes.spines.right": False,
-                         "axes.edgecolor": "#c2c2c2", "axes.labelcolor": SOFT, "xtick.color": SOFT, "ytick.color": INK, "text.color": INK, "axes.axisbelow": True})
+    plt.rcParams.update({"font.family": "Malgun Gothic", "axes.unicode_minus": False, "font.size": 9.5, "axes.spines.top": False, "axes.spines.right": False,
+                         "axes.edgecolor": EDGE, "axes.labelcolor": SOFT, "xtick.color": SOFT, "ytick.color": SOFT, "text.color": INK, "axes.axisbelow": True})
     s = summary()
     SUMMARY.write_text(json.dumps(s, ensure_ascii=False, indent=1, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
     for doc in ("결과.md", "놓친사례.md"):
         path = ROOT / "docs" / doc
         path.write_text(fill(path, make_tables(s)), encoding="utf-8", newline="\n")
-    first, post = load("first"), load("posthoc")
-    fig_scatter(post, s)
-    fig_curves(s)
+    post = load("posthoc")
+    fig_errors(post, s)
     fig_map(post)
-    fig_layers(s)
-    fig_two_results(first, post)
-    fig_explore()
+    fig_signals(s)
+    fig_tests(s)
+    fig_separated(s)
+    fig_curves(s)
     if ZIP.exists():
         fig_cards(s)
     print("끝")

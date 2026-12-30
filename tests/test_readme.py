@@ -3,8 +3,6 @@
 import json
 import re
 
-import numpy as np
-import pandas as pd
 import pytest
 
 from abstain import FROZEN, ROOT, __main__ as cli, splits
@@ -21,99 +19,58 @@ def row(label, *cells):
     return f"| {label} | " + " | ".join(str(c) for c in cells) + " |"
 
 
-def result_phrases():
-    first, post = S["first"], S["posthoc"]
-    a, b, c = first["rows"]["all"], post["rows"]["all"], post["rows"]["outside_dev"]
-    d = post["rows"]["without_target"]
-    big, why = post["big_errors"]["all"], post["stop_reasons"]
-    book, everything, answered = b["ledger"], b["answer_all"], b["answered"]
-    stopped = book["saved"] + book["wasted"]
-    acc, first_acc = b["accuracy"], a["accuracy"]
-    j, signals, target = post["j_against_alpha"], post["signals"]["all"], post["target_13"]
-    low_re, explore = post["shifts"]["re_low"]["box_off"]["answered"], S["explore"]["rest_998"]
-    strict = b["other_criteria"]["strict"]["answered"]
-    assert target["failures"] == target["failures_stopped"]
-    assert j["verdict"] == "차이를 확인하지 못했다" and explore["asis"]["failures"] == explore["control"]["failures"]
-    assert [post["verdicts"][k] for k in "12"] == ["지킴", "지킴"] and everything["high"] < FROZEN["judge"]["max_failure_rate"]
-
-    def rates(which):
-        return [f"{pct(r[which]['rate'])} ({pct(r[which]['high'])}) {r[which]['verdict']}" for r in (a, b, d, c)]
-
-    out = [
-        f"커밋 `{first['commit'][:7]}`에 고정",
-        f"답한 {a['answered']['n']}건 중 {a['ledger']['missed']}건을 틀렸다",
-        f"답한 {answered['n']}건 중 틀린 건은 {book['missed']}건, {pct(answered['rate'])}다",
-        f"실패율은 {pct(everything['rate'])}, 참고 상한은 {pct(everything['high'])}다",
-        f"{stopped}건을 멈춰 실패 {book['saved']}건을 막았다. 무작위로 멈추면 {stopped * everything['rate']:.1f}건쯤",
-        f"13건을 빼면 막은 것은 {d['ledger']['saved']}건이다", f"13건을 빼면 {d['breakeven']:.1f}건이다",
-        f"멈춘 건 중 {book['wasted']}건은 맞았을 것이다. 실수 한 건을 막는 데 해석 {b['breakeven']:.1f}건",
-        f"중앙값은 {pct(acc['M2']['cd_rel_median'], 2)}다",
-        f"놓친 {book['missed']}건 중 가장 큰 항력 오차는 {pct(b['max_cd_rel_answered'], 0)}",
-        f"실패 {target['failures_stopped']}건을 모두 막았다. 앞전 하중 J로 {target['failures_stopped_by_j']}건, 범위 밖으로 {target['failures'] - target['failures_stopped_by_j']}건",
-        f"J가 {why['leading_edge']}건, 범위 밖이 {why['out_of_range']}건을 멈췄고({why['leading_edge'] + why['out_of_range'] - stopped}건은 둘 다)",
-        f"겨냥한 13건 제외 ({d['n']}건) |", f"개발에 안 쓴 {c['n']}건 |",
-        *(row(label, *(r["ledger"][k] for r in (a, b, d, c))) for label, k in (
-            ("답함, 맞음", "answered_ok"), ("답함, 틀림 (놓침)", "missed"), ("멈춤, 틀렸을 것 (막음)", "saved"), ("멈춤, 맞았을 것 (헛걸음)", "wasted"))),
-        row("막은 실수 1건당 멈춤", *(f"{r['breakeven']:.1f}" for r in (a, b, d, c))),
-        row("전부 답하면 실패율 (참고 상한)", *rates("answer_all")),
-        row("답한 건의 실패율 (참고 상한)", *rates("answered")),
-        f"J만 잡은 실패는 {j['all']['only_j']}건, 받음각만 잡은 실패는 {j['all']['only_alpha']}건",
-        f"빼면 {j['without_target']['only_j']}건 대 {j['without_target']['only_alpha']}건이라 차이를",
-        f"중앙값이 {pct(first_acc['M2']['cd_rel_median'], 2)}로, 단순한 2차식 회귀의 {pct(first_acc['M1']['cd_rel_median'], 2)}보다",
-        f"90% 구간은 정답을 {pct(a['interval']['cd_covered'])} 포함",
-        f"폭이 예측값의 {pct(a['interval']['cd_width_rel'], 0)}라 쓸모가 없었다(사후 {pct(b['interval']['cd_width_rel'])})",
-        f"나머지 {S['truth']['n'] - 2}건의 실패가 {explore['asis']['failures']}건에서 {explore['without']['failures']}건으로",
-        f"뺀 대조는 {explore['control']['failures']}건 그대로",
-        f"놓친 {len(post['missed'])}건 전부는",
-        f"답한 {low_re['n']}건 중 {low_re['failures']}건을 틀렸다",
-        f"실패율이 {pct(strict['rate'])}로 오르고 판정은 {strict['verdict']}",
-        f"우리가 작지만({pct(acc['M2']['cd_rel_median'], 2)}, 직선으로 보정한 NeuralFoil은 {pct(acc['M3']['cd_rel_median'], 2)})",
-        f"5% 넘게 틀린 건은 우리가 {big['M2']['cd_over_5pct']}건, NeuralFoil이 {big['M3']['cd_over_5pct']}건으로 우리가 더 많다",
-        f"양력이 0.03 넘게 틀린 건은 우리가 {big['M2']['cl_over_003']}건, NeuralFoil이 {big['M3']['cl_over_003']}건이다",
-        f"신호 하나만으로 {signals['s_j']['stopped']}건을 멈췄을 때의 값이고, 위의 {book['saved']}건은",
-        f"On the {c['n']} cases not used for model selection, this verdict is inconclusive (upper bound {pct(c['answer_all']['high'])})",
-        f"more drag errors above 5% than a linearly corrected NeuralFoil ({big['M2']['cd_over_5pct']} vs {big['M3']['cd_over_5pct']})",
-        f"불확실도는 {signals['s_gp']['saved']}건, NeuralFoil과의 차이는 {signals['s_nf_gap']['saved']}건, J는 {signals['s_j']['saved']}건을",
-        f"{a['ledger']['missed']} of {a['answered']['n']} answered cases were wrong",
-        f"answered {answered['n']} cases and missed {book['missed']}, stopped {book['saved']} failures, and stopped {book['wasted']} cases",
-        f"({pct(everything['rate'])}, upper bound {pct(everything['high'])})",
-    ]
-    for m in post["missed"][:3]:
-        error = m["cd_pred"] / m["cd"] - 1
-        out.append(row(f"두께 {pct(m['t'])}, 받음각 {m['alpha']:.1f}도, Re {np.exp(m['ln_re']) / 1e6:.1f}백만",
-                       f"{m['cd']:.5f}", f"{m['cd_pred']:.5f}", f"{100 * error:+.0f}%"))
-    return out
+VERDICT = {"지킴": "충족", "깨짐": "초과", "보류": "판단 보류"}
+POST = S["posthoc"]
+FIRST_ALL, ALL, NO_TARGET, FRESH = S["first"]["rows"]["all"], POST["rows"]["all"], POST["rows"]["without_target"], POST["rows"]["outside_dev"]
+BOOK, STOPPED = ALL["ledger"], ALL["ledger"]["saved"] + ALL["ledger"]["wasted"]
+TOTAL = f"{S['truth']['n']:,}"
+MAIN, FOLDS, LIMIT = FROZEN["failure"]["main"], FROZEN["cv"]["folds"], pct(FROZEN["judge"]["max_failure_rate"], 0)
 
 
-def fixed_phrases():
-    """성적이 아니라 고정 설정과 자료에서 정해지는 숫자."""
-    main, strict = FROZEN["failure"]["main"], FROZEN["failure"]["strict"]
-    limit = pct(FROZEN["judge"]["max_failure_rate"], 0)
-    target, dev = FROZEN["target_cases"], FROZEN["develop"]["n"]
-    table = splits.load_table()
-    n_target = ((table["t"] < target["t_below"]) & (table["alpha"] < target["alpha_below"])).sum()
-    n_seen = len(pd.read_csv(ROOT / "data" / "seen_before.csv"))
-    n, stop = len(table), pct(FROZEN["signals"]["stop_fraction"], 0)
-    assert stop == pct(1 - FROZEN["rule"]["j_quantile"], 0) and n == S["truth"]["n"]
+def table_rows(total, answered):
+    """1차 실험과 재실험의 분류표. README 와 보고서에 같은 값이 든다. total, answered 는 실패율 두 줄의 이름이다."""
+    rows = (FIRST_ALL, ALL, NO_TARGET, FRESH)
+    rates = lambda which: [f"{pct(r[which]['rate'])}({pct(r[which]['high'])}) {VERDICT[r[which]['verdict']]}" for r in rows]
+    return [f"1차 실험 {TOTAL}건 | 재실험 {TOTAL}건 | 재실험, 실패 보고 조건 제외 {NO_TARGET['n']}건 | 재실험, 모델 선택에 쓰지 않은 {FRESH['n']}건",
+            *(row(label, *(r["ledger"][k] for r in rows)) for label, k in (("정상 제공(건)", "answered_ok"), ("미검출 오류(건)", "missed"), ("사전 차단(건)", "saved"), ("불필요한 보류(건)", "wasted"))),
+            row("차단 1건당 보류(건)", *(f"{r['breakeven']:.1f}" for r in rows)), row(total, *rates("answer_all")), row(answered, *rates("answered"))]
+
+
+def n_target():
+    table, target = splits.load_table(), FROZEN["target_cases"]
+    return ((table["t"] < target["t_below"]) & (table["alpha"] < target["alpha_below"])).sum()
+
+
+def readme_phrases():
+    everything, big, accuracy, j = ALL["answer_all"], POST["big_errors"]["all"], ALL["accuracy"], POST["j_against_alpha"]
+    low_re = POST["shifts"]["re_low"]["box_off"]["answered"]
+    assert [POST["verdicts"][k] for k in "12"] == ["지킴", "지킴"] and j["verdict"] == "차이를 확인하지 못했다" and FRESH["answer_all"]["verdict"] == "보류"
     return [
-        f"RANS 해석 {n}건을", f"{FROZEN['cv']['folds']}겹 교차검증", "5%는 AirfRANS 논문이 자주 쓰는 기준이고 0.03은 우리가", "한계는 95% 단측", "CL 0.03 실패 기준도", f"CD가 {pct(main['cd_rel'], 0)} 또는 CL이 {main['cl_abs']} 넘게", f"기준 {limit} 안이라",
-        f"겨냥한 얇은 익형 {n_target}건", f"그 {n_target}건을 빼면", f"겨냥한 {n_target}건을 ", f"상위 {stop}에", f"똑같이 {stop}를", f"같은 {stop}에서",
-        f"| {n}건의 장부 |", f"상한이 {limit} 이하면 지킴, 하한이 {limit}를 넘으면", f"모델을 고를 때 쓴 {dev}건",
-        f"{n_seen}건은 고정 전에", f"CD {pct(strict['cd_rel'], 0)}, CL {strict['cl_abs']}로 조이면",
-        "크게 틀린 3건", "크게 뛴 2건이", "이 2건을 빼고", "이 2건이 틀린", "2차원 비압축", "NACA 4자리와 5자리",
-        "Python 3.11에서", "원본 10GB는", "약 1.1GB를", f"{n}건을 한 건씩", "ODbL 1.0", "uns-haider96/", "binggao1230/",
-        f"{FROZEN['cv']['folds']}-fold cross-validation on {n} AirfRANS", f"the {limit} average failure target", f"once {n_target} pre-targeted", "2D RANS",
+        f"해석 자료 {TOTAL}건을", f"유동 해석 {TOTAL}건을 {FOLDS}겹 교차검증", f"허용 오차(항력계수 {pct(MAIN['cd_rel'], 0)}, 양력계수 {MAIN['cl_abs']})를 벗어난 예측 {everything['failures']}건 가운데 {BOOK['saved']}건을 정답을",
+        f"커밋 `{S['first']['commit'][:7]}`로 고정", f"실패율은 기준 {LIMIT}를 충족", f"{TOTAL}건의 실패율은 {pct(everything['rate'])}, {pct(FROZEN['judge']['confidence'], 0)} 신뢰 상한은 {pct(everything['high'])}였으며",
+        f"쓰지 않은 {FRESH['n']}건에서는 상한이 {pct(FRESH['answer_all']['high'])}로 판단 보류", f"중앙값은 {pct(accuracy['M2']['cd_rel_median'], 2)}로 직선으로 보정한 NeuralFoil({pct(accuracy['M3']['cd_rel_median'], 2)})보다 작았으나",
+        f"오차가 {pct(MAIN['cd_rel'], 0)}를 넘은 조건은 {big['M2']['cd_over_5pct']}건으로 NeuralFoil({big['M3']['cd_over_5pct']}건)보다 많았다", f"오류 {everything['failures']}건 가운데 {BOOK['saved']}건을 사전에 차단",
+        f"예측을 보류한 {STOPPED}건에서", f"기댓값 {STOPPED * everything['rate']:.1f}건보다 많았다", f"반면 {BOOK['wasted']}건은", f"오류 1건을 차단하는 데 {ALL['breakeven']:.1f}건을",
+        f"실패율이 {pct(low_re['rate'])}로 높아졌다", f"{low_re['n']}건 가운데 {low_re['failures']}건이 허용", *table_rows("전체 실패율(신뢰 상한)", "예측 제공 조건의 실패율(신뢰 상한)"),
+        "1차 실험에서는", f"예측을 제공한 {FIRST_ALL['answered']['n']}건 가운데 {FIRST_ALL['ledger']['missed']}건이 허용", "2차원 비압축", "NACA 4자리와 5자리",
+        f"지수만 차단한 오류는 {j['all']['only_j']}건, 받음각만 차단한 오류는 {j['all']['only_alpha']}건", f"조건 {n_target()}건을 제외하면 {j['without_target']['only_j']}건 대 {j['without_target']['only_alpha']}건으로",
+        "Python 3.11에서", "약 1.1GB가", "uns-haider96]", "ODbL 1.0",
     ]
 
 
-def test_every_number_has_a_source():
-    text = re.sub(r"\]\([^)]*\)", "]", README)  # 링크 주소
-    text = re.sub(r"```.*?```|<!--.*?-->|^\d\. ", "", text, flags=re.S | re.M)  # 명령은 아래 시험이 본다. 목록 번호는 뺀다
-    for phrase in result_phrases() + fixed_phrases():
+def check_numbers(text, phrases):
+    """구절을 하나씩 지운 뒤 숫자가 남으면 근거를 못 찾은 숫자다."""
+    for phrase in phrases:
         assert phrase in text, phrase
         text = text.replace(phrase, "", 1)
     left = [line for line in text.splitlines() if re.search(r"\d", line)]
     assert not left, "근거를 못 찾은 숫자\n" + "\n".join(left)
+
+
+def test_every_number_has_a_source():
+    text = re.sub(r"\]\([^)]*\)", "]", README)  # 링크 주소
+    text = re.sub(r"```.*?```|<!--.*?-->", "", text, flags=re.S)  # 명령은 아래 시험이 본다
+    check_numbers(text.replace("<br>", " "), readme_phrases())
 
 
 def test_example_outputs(capsys):

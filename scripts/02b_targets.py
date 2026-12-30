@@ -1,5 +1,5 @@
-# 겨냥한 13건의 수렴 이력, 표면 압력, 벽 흐름을 모아 상태표와 그림을 만드는 스크립트 (설계 14절 2단계)
-"""CD·CL 값 자체와 예측 오차는 내지 않는다. 정답이 믿을 만한 해인지만 본다."""
+# 선행 연구에서 실패가 보고된 13건의 수렴 이력, 표면 압력, 벽면 유동을 모아 상태표와 그림을 만드는 스크립트 (설계 14절 2단계)
+"""docs/겨냥한13건.md 의 표를 화면에 내고 docs/겨냥한13건.png 를 그린다. 원자료(data_raw/)가 있어야 한다."""
 import importlib
 import sys
 import tempfile
@@ -49,23 +49,23 @@ if __name__ == "__main__":
         stop, along = forces.stagnation(xy, pc, uc)
         low = np.argmin(cp)
         spans = {s: reversed_spans(xy, along, stop, s) for s in ("윗면", "아랫면")}
-        text = {s: ", ".join(f"{a:.4f}~{b:.4f}" for a, b in v) or "없음" for s, v in spans.items()}
+        text = {s: ", ".join(f"{a:.4f}~{b:.4f}" for a, b in v) or "-" for s, v in spans.items()}
         rows.append(
             f"| `{r['name'][14:]}` | {r.t:.2f} | {r.alpha:.2f} | {r.re / 1e6:.2f} | {r.iters} "
             f"| {100 * np.ptp(w[:, 1]) / abs(h[-1, 1]):.4f} | {np.ptp(w[:, 2]):.1e} "
             f"| {100 * (h[-1, 1] / half[1] - 1):+.3f} | {cp[low]:.1f} ({'아랫면' if low >= stop else '윗면'} {mid[low, 0]:.4f}) "
-            f"| {r.u_max:.0f} | {text['윗면']} | {text['아랫면']} | {'' if pd.isna(r['flags']) else r['flags']} |")
-        left.plot(h[200:, 0], 100 * (h[200:, 1] / h[-1, 1] - 1), lw=.6, color="#1f4e79")
-        left.set(ylim=(-5, 5), title=f"{r['name'][14:]}  CD 이력(마지막 값과의 차이 %)")
-        right.plot(mid[:stop, 0], cp[:stop], lw=.8, color="#1f4e79", label="윗면")
-        right.plot(mid[stop:, 0], cp[stop:], lw=.8, ls="--", color="#b5451c", label="아랫면")
-        right.set(title="표면 Cp. 가로축은 x/c")
+            f"| {r.u_max:.0f} | {text['윗면']} | {text['아랫면']} |")
+        left.plot(h[200:, 0], 100 * (h[200:, 1] / h[-1, 1] - 1), lw=.6, color="#2a78d6")
+        left.set(ylim=(-5, 5), title=f"{r['name'][14:]}  항력계수 이력(마지막 값과의 차이 %)")
+        right.plot(mid[:stop, 0], cp[:stop], lw=1, color="#2a78d6", label="윗면")
+        right.plot(mid[stop:, 0], cp[stop:], lw=1, ls="--", color="#eb6834", label="아랫면")
+        right.set(title="표면 압력계수(가로축 x/c)")
         right.set_xscale("function", functions=(lambda x: np.sqrt(np.clip(x, 0, None)), np.square))
         right.set_xlim(0, 1)
         right.invert_yaxis()
         right.legend(loc="lower right")
     fig.savefig(ROOT / "docs" / "겨냥한13건.png", dpi=80)
-    print("| 이름 | 두께 % | 받음각 | Re(백만) | 반복 | 마지막 2000회 CD 변동 % | 같은 구간 CL 변동 | 절반 시점 대비 CD % "
-          "| 최소 Cp (자리 x/c) | 최대 속도 m/s | 윗면 역류 x/c | 아랫면 역류 x/c | 표시 |")
-    print("|" + "---|" * 13)
+    print("| 이름 | 두께(%) | 받음각(도) | Re(백만) | 반복 수 | 마지막 2,000회 CD 변동(%) | 같은 구간 CL 변동 | 절반 시점 대비 CD 변화(%) "
+          "| 최소 압력계수(위치 x/c) | 최대 속도(m/s) | 윗면 역류(x/c) | 아랫면 역류(x/c) |")
+    print("|" + "---|" * 12)
     print("\n".join(rows))

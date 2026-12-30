@@ -80,7 +80,7 @@ function drawAirfoil(t, m, p, alpha, re, got) {
 
 function update() {
   const [t, m, p, alpha, re] = read(), got = AbstainModel.judge(model, m, p, t, alpha, re * 1e6);
-  const shown = { t: `${t}%`, camber: `${m}%`, camber_x: `앞에서 ${p * 10}%`, alpha: `${alpha.toFixed(1)}도`, ln_re: `${Math.round(re * 1e6 * NU)} m/s`, j: got.j.toFixed(2) };
+  const shown = { t: `${t}%`, camber: `${m}%`, camber_x: `${p * 10}%`, alpha: `${alpha.toFixed(1)}도`, ln_re: `${Math.round(re * 1e6 * NU)} m/s`, j: got.j.toFixed(2) };
   for (const [name, text] of Object.entries(shown)) {
     const box = field(name), out = name === "j" ? got.heavy : got.out.some((o) => o.name === name);
     box.classList.toggle("out", out);
@@ -190,7 +190,7 @@ function pick(c) {
   $("next").setAttribute("aria-disabled", String(c === shown[shown.length - 1]));
   const line = (name, cl, cd) => [name, cl.toFixed(4), cd.toFixed(5), `${signed(100 * (cd / c.cd - 1), 1)}%`];
   const own = { ...cases.limits[c.fold], j: c.j_limit }, got = AbstainModel.decide(own, { ...c, ln_re: Math.log(c.re) }, c.cd_pred, c.j);
-  const about = [["두께", percent(c.t)], ...(c.camber ? [["캠버", percent(c.camber)], ["캠버 위치", `앞에서 ${(100 * c.camber_x).toFixed(0)}%`]] : []),
+  const about = [["두께", percent(c.t)], ...(c.camber ? [["캠버", percent(c.camber)], ["캠버 위치", `${(100 * c.camber_x).toFixed(0)}%`]] : []),
     ["받음각", `${c.alpha.toFixed(1)}도`], ["유속", `${speed(c.re)} m/s`], ...(c.stop ? [] : [["앞전 하중 지수", `${c.j.toFixed(2)}(임계값 ${c.j_limit.toFixed(2)})`]])];
   $("detail").innerHTML = `<h3>${mark(c.kind)}${LABEL[c.kind]}</h3>` +
     `<table>${table(["구분", "양력계수", "항력계수", "항력 오차"], [["RANS 해석", c.cl.toFixed(4), c.cd.toFixed(5), "기준"], line("AI 예측", c.cl_pred, c.cd_pred), line("NeuralFoil", c.nf_cl, c.nf_cd)])}</table>` +
