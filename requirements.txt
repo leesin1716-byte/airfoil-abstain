@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 # 분석과 시험에 필요한 것. 버전은 config/frozen.json 과 같다
 numpy==2.4.6
 scipy==1.17.1
