@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "airfoil-abstain"
 version = "0.1.0"
-description = "모르면 멈추는 익형 해석 AI"
+description = "익형 공력계수를 예측하고 크게 틀릴 수 있는 조건에서는 예측을 보류하는 모델"
 requires-python = ">=3.11"
 license = "MIT"
 dependencies = ["numpy", "scipy", "scikit-learn", "pandas"]
