@@ -192,7 +192,7 @@ def make_tables(s):
         "구간": table(["실험", "조건 집합", "CD 포함률", "CD 평균 폭(예측값 대비)", "CL 포함률", "CL 평균 폭"],
                     [[LABEL[k], GROUP[g], pct(i["cd_covered"]), pct(i["cd_width_rel"]), pct(i["cl_covered"]), f"{i['cl_width']:.4f}"] for k in LABEL for g in BOTH for i in [s[k]["rows"][g]["interval"]]]),
         "미검출 오류": table(["번호", "이름", "두께(%)", "받음각(도)", "Re(백만)", "RANS CD", "예측 CD", "CD 오차", "CL 절대오차", "앞전 하중 지수", "20% 보류 시 차단하는 신호"], miss),
-        "박리 탐색": table(["학습 자료", "실패", "가까운 50건 중 실패", "CD를 10% 넘게 높게 예측", "CD를 10% 넘게 낮게 예측", "CD 오차 중앙값", "95백분위", "최대"], ex),
+        "박리 탐색": table(["학습 자료", "오류", "가까운 50건 중 오류", "CD를 10% 넘게 높게 예측", "CD를 10% 넘게 낮게 예측", "CD 오차 중앙값", "95백분위", "최대"], ex),
         "묶음": table(["묶음", "학습에 포함된 박리 조건", "시험에 포함된 박리 조건", "대조로 제외한 조건"],
                     [[f["fold"], short(f["separated_in_train"]), short(f["separated_in_test"]), short(f["control"])] for f in s["explore"]["folds"]]),
     }
@@ -355,7 +355,8 @@ def fig_cards(s):
 
 if __name__ == "__main__":
     plt.rcParams.update({"font.family": "Malgun Gothic", "axes.unicode_minus": False, "font.size": 9.5, "axes.spines.top": False, "axes.spines.right": False,
-                         "axes.edgecolor": EDGE, "axes.labelcolor": SOFT, "xtick.color": SOFT, "ytick.color": SOFT, "text.color": INK, "axes.axisbelow": True})
+                         "axes.edgecolor": EDGE, "axes.labelcolor": SOFT, "xtick.color": SOFT, "ytick.color": SOFT, "text.color": INK, "axes.axisbelow": True,
+                         "text.hinting": "none"})  # 힌팅을 켜면 받침이 있는 글자의 획이 어긋난다
     s = summary()
     SUMMARY.write_text(json.dumps(s, ensure_ascii=False, indent=1, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
     for doc in ("결과.md", "놓친사례.md"):

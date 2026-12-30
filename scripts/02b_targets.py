@@ -34,7 +34,7 @@ if __name__ == "__main__":
     df["t"] = df.name.str.split("_").str[-1].astype(float)
     df = df[(df.t < 6.5) & (df.alpha < -3.5)].sort_values("t")
     assert len(df) == 13
-    plt.rcParams.update({"font.family": "Malgun Gothic", "axes.unicode_minus": False, "font.size": 7})
+    plt.rcParams.update({"font.family": "Malgun Gothic", "axes.unicode_minus": False, "font.size": 7, "text.hinting": "none"})
     fig, axes = plt.subplots(13, 2, figsize=(9, 26), layout="constrained")
     rows = []
     for (_, r), (left, right) in zip(df.iterrows(), axes):
@@ -64,7 +64,7 @@ if __name__ == "__main__":
         right.set_xlim(0, 1)
         right.invert_yaxis()
         right.legend(loc="lower right")
-    fig.savefig(ROOT / "docs" / "겨냥한13건.png", dpi=80)
+    fig.savefig(ROOT / "docs" / "겨냥한13건.png", dpi=130)
     print("| 이름 | 두께(%) | 받음각(도) | Re(백만) | 반복 수 | 마지막 2,000회 CD 변동(%) | 같은 구간 CL 변동 | 절반 시점 대비 CD 변화(%) "
           "| 최소 압력계수(위치 x/c) | 최대 속도(m/s) | 윗면 역류(x/c) | 아랫면 역류(x/c) |")
     print("|" + "---|" * 12)
